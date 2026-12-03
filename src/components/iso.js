@@ -37,10 +37,10 @@ export function topFaceMatrix(cx, cy, size) {
 
 const RULES = [
   ['phone', 'device', /(phone|browser|mobile|chat app|courier app)/i],
-  ['person', 'person', /\b(you|user|users|customer|meera|developer|admin|engineer|team|interviewer|sponsor|reviewer|analyst|creator|viewer|stakeholders?|author|devops|human|on-call|poster|reader|sender|recipient|office pc|clients?|office)\b/i],
-  ['store', 'database', /(database|\bdb\b|dbs|sql|cosmos|redis|cache|vector|ledger|lake|storage|blob|store|memory|snapshot|backup|outbox|registry|etcd|log\b|index|disk|tables|history|knowledge|key vault|vault|semantic|episodic|procedural|state|repo|archive|stockroom)/i],
-  ['wire', 'network', /(load balancer|balancer|gateway|router|front door|firewall|ingress|proxy|cdn|dns|resolver|edge|nat|vnet|network|subnet|nsg|waf|limiter|breaker|bus|broker|queue|topic|partition|event|stream|pipeline|hub|grid|sidecar|mesh|discovery|service bus)/i],
-  ['brain', 'AI model', /(llm|model|transformer|agent|sampler|tokenizer|embedding|planner|executor|critic|orchestrator|router|specialist|researcher|coder|assistant|foundry|evaluat|grader|ml engine|forecast|detector|ranker|anomaly)/i],
+  ['person', 'person', /\b(you|user|users|customer|meera|developer|admin|engineer|team|interviewer|sponsor|reviewer|analyst|creator|viewer|stakeholders?|author|devops|human|on-call|poster|reader|sender|recipient|office pc|clients?|office|scientist|employee)\b/i],
+  ['store', 'database', /(database|\bdb\b|dbs|sql|cosmos|redis|cache|vector|ledger|lake|storage|blob|store|memory|snapshot|backup|outbox|registry|etcd|log\b|index|disk|tables|history|knowledge|key vault|vault|semantic|episodic|procedural|state|repo|archive|stockroom|s3|bucket|ebs|efs|fsx|volume|file system|dynamo|aurora|rds|elasticache|secrets|glacier|redshift|replica|primary|standby)/i],
+  ['wire', 'network', /(load balancer|balancer|gateway|router|front door|firewall|ingress|proxy|cdn|dns|resolver|edge|nat|vnet|network|subnet|nsg|waf|limiter|breaker|bus|broker|queue|topic|partition|event|stream|pipeline|hub|grid|sidecar|mesh|discovery|service bus|vpc|cloudfront|route 53|kinesis|firehose|direct connect|vpn|transit)/i],
+  ['brain', 'AI model', /(llm|model|transformer|agent|sampler|tokenizer|embedding|planner|executor|critic|orchestrator|router|specialist|researcher|coder|assistant|foundry|evaluat|grader|ml engine|forecast|detector|ranker|anomaly|bedrock|sagemaker)/i],
 ];
 
 export const KIND_HUE = { person: 30, store: 205, wire: 165, brain: 42, phone: 280, service: 265 };
