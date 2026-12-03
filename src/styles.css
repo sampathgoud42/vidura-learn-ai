@@ -304,3 +304,11 @@ button:disabled { cursor: default; }
 @media (max-width: 640px) {
   .ai-links { border-left: 0; padding-left: 0; }
 }
+
+/* Playback toggles: filled when on, outlined when off. */
+.btn.toggle { font-weight: 600; }
+.btn.soft.toggle.on { background: var(--saffron); border-color: var(--saffron); color: #1a1206; box-shadow: 0 0 0 3px color-mix(in srgb, var(--saffron) 25%, transparent); }
+.btn.soft.toggle:not(.on) { background: transparent; border-style: dashed; border-color: var(--muted); color: var(--muted); }
+.sound-hint { align-self: center; font-size: .82rem; color: var(--saffron); animation: hint-pulse 1.6s ease-in-out infinite; }
+@keyframes hint-pulse { 50% { opacity: .55; } }
+@media (prefers-reduced-motion: reduce) { .sound-hint { animation: none; } }

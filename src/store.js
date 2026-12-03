@@ -70,3 +70,27 @@ export function useTheme() {
   }, [theme]);
   return [theme, () => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))];
 }
+
+// Lesson playback preferences. Both default to on for a first visit; once the
+// learner changes either, that choice is remembered for every later lesson.
+const PREFS_KEY = 'vla-play-prefs-v1';
+const PREF_DEFAULTS = { guided: true, sound: true };
+function readPrefs() {
+  try {
+    return { ...PREF_DEFAULTS, ...(JSON.parse(localStorage.getItem(PREFS_KEY)) || {}) };
+  } catch {
+    return { ...PREF_DEFAULTS };
+  }
+}
+export function getPlayPrefs() {
+  return readPrefs();
+}
+export function savePlayPref(name, value) {
+  const next = { ...readPrefs(), [name]: value };
+  try {
+    localStorage.setItem(PREFS_KEY, JSON.stringify(next));
+  } catch {
+    /* storage unavailable: keep the choice for this page only */
+  }
+  return next;
+}

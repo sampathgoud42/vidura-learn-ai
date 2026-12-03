@@ -1,14 +1,20 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Stage from '../components/Stage.jsx';
 import { lessonById, trackById, neighbours, videoSearchUrl } from '../data/index.js';
-import { progress, useProgress } from '../store.js';
+import { progress, useProgress, getPlayPrefs, savePlayPref } from '../store.js';
+
+const canSpeak = typeof window !== 'undefined' && 'speechSynthesis' in window;
+// Browsers only allow speech after the person has interacted with the page.
+const hasActivated = () => !navigator.userActivation || navigator.userActivation.hasBeenActive;
 
 export default function LessonPage({ id }) {
   const lesson = lessonById[id];
   const prog = useProgress();
   const [i, setI] = useState(0);
-  const [playing, setPlaying] = useState(false);
-  const [narrate, setNarrate] = useState(false);
+  const [playing, setPlaying] = useState(() => getPlayPrefs().guided);
+  const [narrate, setNarrate] = useState(() => canSpeak && getPlayPrefs().sound);
+  const [soundReady, setSoundReady] = useState(hasActivated);
+  const speaking = narrate && soundReady;
   const [showRecap, setShowRecap] = useState(false);
   const timer = useRef();
 
@@ -30,28 +36,69 @@ export default function LessonPage({ id }) {
     [total]
   );
 
+  // The learner's own toggles are saved as the default for later lessons.
+  const toggleGuided = useCallback(() => {
+    setPlaying((p) => {
+      savePlayPref('guided', !p);
+      return !p;
+    });
+  }, []);
+  const toggleSound = useCallback(() => {
+    setNarrate((v) => {
+      savePlayPref('sound', !v);
+      return !v;
+    });
+  }, []);
+
+  // Unlock narration on the first click, tap or key press. Speaking an empty
+  // utterance inside the gesture also primes iOS Safari.
+  useEffect(() => {
+    if (soundReady || !canSpeak) return;
+    const unlock = () => {
+      try {
+        window.speechSynthesis.speak(new SpeechSynthesisUtterance(''));
+      } catch {
+        /* ignore */
+      }
+      setSoundReady(true);
+    };
+    const opts = { capture: true, once: true };
+    window.addEventListener('pointerdown', unlock, opts);
+    window.addEventListener('keydown', unlock, opts);
+    return () => {
+      window.removeEventListener('pointerdown', unlock, opts);
+      window.removeEventListener('keydown', unlock, opts);
+    };
+  }, [soundReady]);
+
   // Optional narration with the browser's built-in speech synthesis.
   useEffect(() => {
-    if (!lesson || !narrate || showRecap || !('speechSynthesis' in window)) return;
+    if (!lesson || !speaking || showRecap) return;
     const s = lesson.scenes[i];
     window.speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(`${s.title}. ${s.text}`);
     u.rate = 1.02;
     if (playing) u.onend = () => (timer.current = setTimeout(() => go(i + 1), 600));
+    // If the browser still refuses speech, fall back to the reading timer
+    // until the next interaction instead of stalling silently.
+    u.onerror = (e) => {
+      if (e.error === 'not-allowed') setSoundReady(false);
+      else if (playing && e.error !== 'interrupted' && e.error !== 'canceled') timer.current = setTimeout(() => go(i + 1), 600);
+    };
     window.speechSynthesis.speak(u);
     return () => {
       window.speechSynthesis.cancel();
       clearTimeout(timer.current);
     };
-  }, [i, narrate, playing, showRecap, lesson, go]);
+  }, [i, speaking, playing, showRecap, lesson, go]);
 
   // Guided auto-play without narration: advance on a reading-time timer.
   useEffect(() => {
-    if (!lesson || !playing || narrate || showRecap) return;
+    if (!lesson || !playing || speaking || showRecap) return;
     const words = lesson.scenes[i].text.split(' ').length;
     timer.current = setTimeout(() => go(i + 1), Math.max(3500, words * 330));
     return () => clearTimeout(timer.current);
-  }, [i, playing, narrate, showRecap, lesson, go]);
+  }, [i, playing, speaking, showRecap, lesson, go]);
 
   useEffect(() => {
     const onKey = (e) => {
@@ -60,12 +107,12 @@ export default function LessonPage({ id }) {
       if (e.key === 'ArrowLeft') go(i - 1);
       if (e.key === ' ') {
         e.preventDefault();
-        setPlaying((p) => !p);
+        toggleGuided();
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [i, go]);
+  }, [i, go, toggleGuided]);
 
   useEffect(() => () => window.speechSynthesis?.cancel(), []);
 
@@ -147,13 +194,16 @@ export default function LessonPage({ id }) {
             ← Back
           </button>
           <div className="toggles">
-            <button className={`btn soft ${playing ? 'on' : ''}`} onClick={() => setPlaying((p) => !p)} aria-pressed={playing}>
-              {playing ? '❚❚ Pause' : '▶ Guided play'}
+            <button className={`btn soft toggle ${playing ? 'on' : ''}`} onClick={toggleGuided} aria-pressed={playing} title={playing ? 'Guided play is on: click to pause' : 'Guided play is off: click to start'}>
+              {playing ? '❚❚ Guided play on' : '▶ Guided play off'}
             </button>
-            {'speechSynthesis' in window && (
-              <button className={`btn soft ${narrate ? 'on' : ''}`} onClick={() => setNarrate((v) => !v)} aria-pressed={narrate}>
-                {narrate ? '🔊 Narration on' : '🔈 Read aloud'}
+            {canSpeak && (
+              <button className={`btn soft toggle ${narrate ? 'on' : ''}`} onClick={toggleSound} aria-pressed={narrate} title={narrate ? 'Read aloud is on: click to mute' : 'Read aloud is off: click to turn on'}>
+                {narrate ? '🔊 Read aloud on' : '🔇 Read aloud off'}
               </button>
+            )}
+            {narrate && !soundReady && !showRecap && (
+              <span className="sound-hint" role="status">Tap anywhere to start the sound</span>
             )}
           </div>
           {!showRecap ? (
