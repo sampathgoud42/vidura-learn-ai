@@ -35,3 +35,10 @@ All 271 lessons were checked: quiz answers, pseudocode and step highlights, the 
 - **SDLC/ADLC.**
 - **Story concept.**
 - **Aurora failover:** "usually within about a minute".
+
+## More two-path layouts (added before publishing)
+
+- **Model Cascades:** the small model sits on a green lane and the escalation to the large model on an amber lane.
+- **Sync vs async communication:** the caller-waits lane is blue and the publish-and-react lane is amber.
+- **Prompt Injection:** the untrusted web page is red with a ✗ mark, and the guard path is green.
+- **Cache pitfalls:** the stampede to the database is a red arrow, and the fix through the cache is a green arrow.

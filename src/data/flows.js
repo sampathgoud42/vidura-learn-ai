@@ -83,6 +83,35 @@ export default {
     tones: { '0-1': 'info', '0-2': 'warn', '2-3': 'warn', '3-4': 'warn' },
     lanes: [laneA('B-tree: update in place', [1.1, 6.5]), laneB('LSM tree: append, then compact', [1.1, 6.5])],
   },
+  cascades: {
+    curve: true,
+    pos: [[0, 0], [1.8, 0], [3.6, -1.3], [5.4, -1.3], [5.4, 1.3]],
+    nodes: { 2: { tone: 'good', role: 'cheap, fast' }, 4: { tone: 'warn', role: 'only when needed' } },
+    tones: { '1-2': 'good', '2-3': 'good', '3-4': 'warn', '4-1': 'info' },
+    lanes: [
+      { tone: 'good', label: 'Most requests: small model', u: [2.7, 6.3], v: [-2.3, -0.5], labelAt: 'above' },
+      laneB('Hard cases: escalate', [2.7, 6.3]),
+    ],
+  },
+  'net-ms-comm': {
+    curve: true,
+    pos: [[0, 0], [2.2, -1.3], [2, 1.3], [4.1, 0.6], [5.4, 2.1]],
+    nodes: { 1: { tone: 'info', role: 'waits for answer' }, 2: { tone: 'warn', role: 'fire and forget' } },
+    tones: { '0-1': 'info', '0-2': 'warn', '2-3': 'warn', '2-4': 'warn' },
+    lanes: [laneA('Sync: caller waits', [1.1, 3.3]), { ...laneB('Async: publish, others react', [1.1, 6.3]), v: [-0.2, 3.0] }],
+  },
+  'prompt-defense': {
+    curve: true,
+    pos: [[0, 0], [2.2, 0], [0.9, -1.8], [4.4, 0], [6.6, 0]],
+    nodes: { 2: { kind: 'doc', tone: 'bad', mark: 'no', role: 'untrusted data' }, 3: { tone: 'good', role: 'policy + approval' } },
+    tones: { '2-1': 'bad', '1-3': 'good', '3-4': 'good', '1-0': 'info' },
+  },
+  'sd-cache-pitfalls': {
+    curve: true,
+    pos: [[0, -1.4], [2.8, 1.4], [2.8, -1.1], [0, 1.1]],
+    nodes: { 3: { role: 'hot key traffic' } },
+    tones: { '0-2': 'info', '1-2': 'warn', '3-1': 'bad', '3-2': 'good' },
+  },
   'sd-batch-stream': {
     curve: true,
     pos: [[0, 0], [2.4, -1.3], [1.8, 1.3], [3.6, 1.3], [5.4, 0]],
