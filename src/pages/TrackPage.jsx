@@ -1,11 +1,13 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { tracks, trackById } from '../data/index.js';
 import { useProgress } from '../store.js';
 import ModuleCard from '../components/ModuleCard.jsx';
+import CourseSidebar from '../components/CourseSidebar.jsx';
 
 export default function TrackPage({ id }) {
   const track = trackById[id];
   const prog = useProgress();
+  const [sideOpen, setSideOpen] = useState(false);
   if (!track) return <div className="page narrow"><h1>Track not found</h1><a href="#/">Back</a></div>;
 
   const all = track.modules.flatMap((m) => m.lessons);
@@ -14,7 +16,11 @@ export default function TrackPage({ id }) {
   const minutes = all.reduce((n, l) => n + l.minutes, 0);
 
   return (
-    <div className="page" style={{ '--h': track.hue }}>
+    <div className={`course-shell no-right ${sideOpen ? 'side-open' : ''}`} style={{ '--h': track.hue }}>
+      <CourseSidebar trackId={track.id} moduleId={nextUp.moduleId} open={sideOpen} onClose={() => setSideOpen(false)} />
+      {sideOpen && <button className="cs-scrim" aria-label="Close course outline" onClick={() => setSideOpen(false)} />}
+      <div className="course-center">
+      <button className="btn ghost cs-open" onClick={() => setSideOpen(true)} aria-label="Open course outline">☰ Course</button>
       <div className="track-tabs" role="tablist" aria-label="Tracks">
         {tracks.map((t) => (
           <a key={t.id} href={`#/track/${t.id}`} className={t.id === id ? 'on' : ''} style={{ '--h': t.hue }}>
@@ -53,6 +59,7 @@ export default function TrackPage({ id }) {
           </li>
         ))}
       </ol>
+      </div>
     </div>
   );
 }

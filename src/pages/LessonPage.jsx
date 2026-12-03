@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Stage from '../components/Stage.jsx';
 import PromptCompare from '../components/PromptCompare.jsx';
+import CourseSidebar from '../components/CourseSidebar.jsx';
 import { lessonById, trackById, neighbours, videoSearchUrl } from '../data/index.js';
 import { progress, useProgress, getPlayPrefs, savePlayPref } from '../store.js';
 
@@ -17,6 +18,7 @@ export default function LessonPage({ id }) {
   const [soundReady, setSoundReady] = useState(hasActivated);
   const speaking = narrate && soundReady;
   const [showRecap, setShowRecap] = useState(false);
+  const [sideOpen, setSideOpen] = useState(false);
   const timer = useRef();
 
   useEffect(() => {
@@ -130,70 +132,114 @@ export default function LessonPage({ id }) {
   const { prev, next } = neighbours(lesson.id);
   const scene = lesson.scenes[i];
   const done = !!prog.done[lesson.id];
+  const mod = track.modules.find((m) => m.id === lesson.moduleId);
+  const modNo = track.modules.indexOf(mod) + 1;
+  const posInMod = mod.lessons.findIndex((l) => l.id === lesson.id) + 1;
+  // A "key idea" for each step: the takeaways spread evenly across the scenes.
+  const keyIdea = lesson.takeaways[Math.min(lesson.takeaways.length - 1, Math.floor((i * lesson.takeaways.length) / total))];
+  // How many hops each actor has taken part in so far (the right-hand stats card).
+  const hops = lesson.actors.map((a, n) => lesson.scenes.slice(0, (showRecap ? total : i + 1)).filter((s) => s.from === n || s.to === n).length);
+  const maxHop = Math.max(1, ...hops);
+  const nextLabel = showRecap ? (next ? `Next lesson: ${next.title}` : 'Back to the library') : i === total - 1 ? 'Next: Recap & quiz' : `Next: ${lesson.scenes[i + 1].title}`;
 
   return (
-    <div className="page lesson" style={{ '--h': track.hue }}>
-      <nav className="crumbs" aria-label="Breadcrumb">
-        <a href="#/">Library</a>
-        <span>/</span>
-        <a href={`#/track/${track.id}`}>{track.title}</a>
-        <span>/</span>
-        <span>{lesson.moduleTitle}</span>
-      </nav>
+    <div className={`course-shell ${sideOpen ? 'side-open' : ''}`} style={{ '--h': track.hue }}>
+      <CourseSidebar trackId={track.id} lessonId={lesson.id} moduleId={lesson.moduleId} open={sideOpen} onClose={() => setSideOpen(false)} />
+      {sideOpen && <button className="cs-scrim" aria-label="Close course outline" onClick={() => setSideOpen(false)} />}
 
-      <header className="lesson-head">
-        <div>
-          <div className="eyebrow">{lesson.moduleCode}</div>
-          <h1>{lesson.title}</h1>
-          <p className="lede">{lesson.summary}</p>
-        </div>
-        <div className="chips">
-          <span className="chip">{lesson.level}</span>
-          <span className="chip">{lesson.minutes} min</span>
-          <span className="chip">{total} scenes</span>
-          {done && <span className="chip ok">✓ Completed</span>}
-        </div>
-      </header>
+      <div className="course-center">
+        <header className="cc-head">
+          <button className="btn ghost cs-open" onClick={() => setSideOpen(true)} aria-label="Open course outline">
+            ☰ Course
+          </button>
+          <div className="cc-title">
+            <h1>{lesson.title}</h1>
+            <p className="lede">{lesson.summary}</p>
+          </div>
+          <div className="cc-badge">
+            <span className="cc-mod">
+              <b>{String(modNo).padStart(2, '0')}</b> {lesson.moduleTitle}
+            </span>
+            <span className="cc-pos">
+              Lesson {posInMod} of {mod.lessons.length} · {lesson.level} · {lesson.minutes} min{done ? ' · ✓ done' : ''}
+            </span>
+          </div>
+        </header>
 
-      <section className="stage-card">
-        {!showRecap ? (
-          <>
-            <div className="stage-top">
-              <span className="scene-count">
-                Scene {i + 1} / {total}
-              </span>
-              <h2 className="scene-title">{scene.title}</h2>
-            </div>
+        <section className="stage-card cc-stage">
+          {!showRecap ? (
             <div className="stage-scroll">
               <Stage lesson={lesson} sceneIndex={i} hue={track.hue} />
             </div>
-            <p className="narration" aria-live="polite">{scene.text}</p>
-          </>
-        ) : (
-          <Recap lesson={lesson} next={next} done={done} />
-        )}
+          ) : (
+            <Recap lesson={lesson} next={next} done={done} />
+          )}
+        </section>
 
-        <ol className="scene-rail">
-          {lesson.scenes.map((s, n) => (
-            <li key={n}>
-              <button className={`rail-dot ${n === i && !showRecap ? 'on' : ''} ${n < i || showRecap ? 'past' : ''}`} onClick={() => go(n)} title={s.title}>
-                <span className="rail-n">{n + 1}</span>
-                <span className="rail-t">{s.title}</span>
+        <section className="cc-steps" aria-label="In this lesson">
+          <div className="cc-steps-head">
+            <span className="eyebrow">In this lesson</span>
+            <span className="muted small">
+              <kbd>←</kbd> <kbd>→</kbd> to step · {showRecap ? 'Recap' : `Step ${i + 1} of ${total}`}
+            </span>
+          </div>
+          <ol className="scene-rail">
+            {lesson.scenes.map((s, n) => (
+              <li key={n}>
+                <button className={`rail-dot ${n === i && !showRecap ? 'on' : ''} ${n < i || showRecap ? 'past' : ''}`} onClick={() => go(n)} title={s.title}>
+                  <span className="rail-n">{n + 1}</span>
+                  <span className="rail-t">{s.title}</span>
+                </button>
+              </li>
+            ))}
+            <li>
+              <button className={`rail-dot ${showRecap ? 'on' : ''}`} onClick={() => go(total)} title="Recap & quiz">
+                <span className="rail-n">★</span>
+                <span className="rail-t">Recap</span>
               </button>
             </li>
-          ))}
-          <li>
-            <button className={`rail-dot ${showRecap ? 'on' : ''}`} onClick={() => go(total)} title="Recap & quiz">
-              <span className="rail-n">★</span>
-              <span className="rail-t">Recap</span>
-            </button>
-          </li>
-        </ol>
+          </ol>
+        </section>
 
-        <div className="controls">
-          <button className="btn ghost" onClick={() => (showRecap ? go(total - 1) : go(i - 1))} disabled={i === 0 && !showRecap}>
-            ← Back
-          </button>
+        {lesson.compare && <PromptCompare compare={lesson.compare} />}
+
+        <div className="lesson-foot">
+          {prev ? <a href={`#/lesson/${prev.id}`}>← {prev.title}</a> : <span />}
+          {next ? <a href={`#/lesson/${next.id}`}>{next.title} →</a> : <span />}
+        </div>
+      </div>
+
+      <aside className="course-right" aria-label="Step details">
+        <section className="cr-card cr-step">
+          <div className="cr-top">
+            <span className="eyebrow">{showRecap ? 'Recap' : `Step ${i + 1} / ${total}`}</span>
+            <span className="cr-tag">{showRecap ? 'Quiz' : scene.packet}</span>
+          </div>
+          <h2 className="cr-title">{showRecap ? 'Recap & quiz' : scene.title}</h2>
+          <p className="narration" aria-live="polite">
+            {showRecap ? 'Review the key takeaways, answer the question, and mark the lesson complete.' : scene.text}
+          </p>
+          <div className="cr-notice">
+            <span className="cr-bulb" aria-hidden>💡</span>
+            <div>
+              <span className="eyebrow">Key idea</span>
+              <p>{showRecap ? lesson.takeaways[0] : keyIdea}</p>
+            </div>
+          </div>
+          <div className="cr-nav">
+            <button className="btn ghost" onClick={() => (showRecap ? go(total - 1) : go(i - 1))} disabled={i === 0 && !showRecap}>
+              ← Back
+            </button>
+            {!showRecap ? (
+              <button className="btn primary cr-next" onClick={() => go(i + 1)}>
+                <span>{nextLabel}</span> <span aria-hidden>→</span>
+              </button>
+            ) : (
+              <a className="btn primary cr-next" href={next ? `#/lesson/${next.id}` : '#/'}>
+                <span>{nextLabel}</span> <span aria-hidden>→</span>
+              </a>
+            )}
+          </div>
           <div className="toggles">
             <button className={`btn soft toggle ${playing ? 'on' : ''}`} onClick={toggleGuided} aria-pressed={playing} title={playing ? 'Guided play is on: click to pause' : 'Guided play is off: click to start'}>
               {playing ? '❚❚ Guided play on' : '▶ Guided play off'}
@@ -207,28 +253,45 @@ export default function LessonPage({ id }) {
               <span className="sound-hint" role="status">Tap anywhere to start the sound</span>
             )}
           </div>
-          {!showRecap ? (
-            <button className="btn primary" onClick={() => go(i + 1)}>
-              {i === total - 1 ? 'Recap →' : 'Next →'}
-            </button>
-          ) : next ? (
-            <a className="btn primary" href={`#/lesson/${next.id}`}>
-              Next lesson →
-            </a>
-          ) : (
-            <a className="btn primary" href="#/">
-              Library →
-            </a>
-          )}
-        </div>
-      </section>
+        </section>
 
-      {lesson.compare && <PromptCompare compare={lesson.compare} />}
+        <section className="cr-card cr-flow">
+          <h3 className="cr-h">☰ Scene flow</h3>
+          <ol className="cr-code">
+            {lesson.scenes.map((s, n) => (
+              <li key={n} className={n === i && !showRecap ? 'on' : n < i || showRecap ? 'past' : ''}>
+                <button onClick={() => go(n)}>
+                  <span className="cr-ln">{n + 1}</span>
+                  <span className="cr-from">{lesson.actors[s.from]}</span>
+                  {s.from !== s.to && (
+                    <>
+                      <span className="cr-arrow"> → </span>
+                      <span className="cr-to">{lesson.actors[s.to]}</span>
+                    </>
+                  )}
+                  <span className="cr-pkt">: {s.packet}</span>
+                </button>
+              </li>
+            ))}
+          </ol>
+        </section>
 
-      <div className="lesson-foot">
-        {prev ? <a href={`#/lesson/${prev.id}`}>← {prev.title}</a> : <span />}
-        {next ? <a href={`#/lesson/${next.id}`}>{next.title} →</a> : <span />}
-      </div>
+        <section className="cr-card cr-stats">
+          <h3 className="cr-h">Who has acted so far</h3>
+          <ul>
+            {lesson.actors.map((a, n) => (
+              <li key={a}>
+                <span className="cr-actor">{a}</span>
+                <span className="cr-bar">
+                  <span style={{ width: `${(hops[n] / maxHop) * 100}%` }} />
+                </span>
+                <span className="cr-num">{hops[n]}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="muted small">Hops counted up to {showRecap ? 'the end of the lesson' : `step ${i + 1}`}.</p>
+        </section>
+      </aside>
     </div>
   );
 }
