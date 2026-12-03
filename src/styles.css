@@ -294,3 +294,13 @@ button:disabled { cursor: default; }
 .callout { display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap; margin: 0 0 28px; padding: 18px 22px; border-radius: var(--radius); background: color-mix(in srgb, var(--saffron) 10%, var(--surface)); border: 1px solid color-mix(in srgb, var(--saffron) 45%, var(--line)); }
 .callout .eyebrow { margin-bottom: 4px; }
 .callout strong { font-family: var(--serif); font-size: 1.15rem; }
+.ai-links { display: flex; align-items: center; gap: 6px; padding-left: 10px; border-left: 1px solid var(--line); }
+.ai-logo { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; color: var(--text); background: var(--surface); border: 1px solid var(--line); transition: transform 0.15s, border-color 0.15s; }
+.ai-logo:hover { transform: translateY(-1px); border-color: var(--saffron); text-decoration: none; }
+.ai-logo span { display: grid; place-items: center; }
+.ai-logo svg { width: 18px; height: 18px; display: block; }
+.ai-news { margin-left: 4px; padding: 7px 12px; border-radius: 999px; font-size: 0.85rem; font-weight: 600; color: var(--saffron); border: 1px solid color-mix(in srgb, var(--saffron) 50%, var(--line)); white-space: nowrap; }
+.ai-news:hover { text-decoration: none; background: color-mix(in srgb, var(--saffron) 12%, transparent); }
+@media (max-width: 640px) {
+  .ai-links { border-left: 0; padding-left: 0; }
+}
