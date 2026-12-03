@@ -11,6 +11,14 @@ const canSpeak = typeof window !== 'undefined' && 'speechSynthesis' in window;
 // Chrome can garbage-collect an utterance mid-sentence and then never fire its
 // end event, which stalled guided play. Holding a reference prevents that.
 let liveUtterance = null;
+// Speech belongs to the page: stop it when the page is closed, reloaded or
+// left, and clear anything an earlier page left in the browser's queue.
+if (canSpeak) {
+  const hush = () => window.speechSynthesis.cancel();
+  hush();
+  window.addEventListener('pagehide', hush);
+  window.addEventListener('beforeunload', hush);
+}
 const hasActivated = () => !navigator.userActivation || navigator.userActivation.hasBeenActive;
 
 export default function LessonPage({ id }) {
@@ -21,6 +29,17 @@ export default function LessonPage({ id }) {
   const [narrate, setNarrate] = useState(() => canSpeak && getPlayPrefs().sound);
   const [soundReady, setSoundReady] = useState(hasActivated);
   const [speechFailed, setSpeechFailed] = useState(false);
+  // Pause narration and guided play while the tab is hidden; resume the
+  // current step when the learner comes back.
+  const [pageHidden, setPageHidden] = useState(() => document.hidden);
+  useEffect(() => {
+    const onVis = () => {
+      if (document.hidden && canSpeak) window.speechSynthesis.cancel();
+      setPageHidden(document.hidden);
+    };
+    document.addEventListener('visibilitychange', onVis);
+    return () => document.removeEventListener('visibilitychange', onVis);
+  }, []);
   const speaking = narrate && soundReady && !speechFailed;
   // First visit with read aloud on: hold guided play until the first click unlocks sound.
   const waitingToStart = narrate && canSpeak && !soundReady;
@@ -88,7 +107,7 @@ export default function LessonPage({ id }) {
   // speaking, a watchdog for speech that never starts, and a backstop timer
   // so guided play can never stall on a silent browser.
   useEffect(() => {
-    if (!lesson || !speaking || showRecap) return;
+    if (!lesson || !speaking || showRecap || pageHidden) return;
     const s = lesson.scenes[i];
     const synth = window.speechSynthesis;
     const words = `${s.title} ${s.text}`.split(/\s+/).length;
@@ -126,16 +145,16 @@ export default function LessonPage({ id }) {
       timers.forEach(clearTimeout);
       synth.cancel();
     };
-  }, [i, speaking, playing, showRecap, lesson, go]);
+  }, [i, speaking, playing, showRecap, lesson, go, pageHidden]);
 
   // Guided auto-play without narration: advance on a reading-time timer.
   // With read aloud on, wait for the first click so the lesson starts with sound.
   useEffect(() => {
-    if (!lesson || !playing || speaking || showRecap || waitingToStart) return;
+    if (!lesson || !playing || speaking || showRecap || waitingToStart || pageHidden) return;
     const words = lesson.scenes[i].text.split(' ').length;
     timer.current = setTimeout(() => go(i + 1), Math.max(3500, words * 330));
     return () => clearTimeout(timer.current);
-  }, [i, playing, speaking, showRecap, lesson, go, waitingToStart]);
+  }, [i, playing, speaking, showRecap, lesson, go, waitingToStart, pageHidden]);
 
   useEffect(() => {
     const onKey = (e) => {
