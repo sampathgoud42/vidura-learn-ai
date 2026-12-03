@@ -64,7 +64,7 @@ export default function App() {
       <footer className="footer">
         <span>Vidura Learn AI by Sampath · original lessons, built for curious minds.</span>
         <span>
-          Java Developer or Test Engineer?{' '}
+          Java Developer, Python Developer or Test Engineer?{' '}
           <a href="https://cyberbites-academy.netlify.app/" target="_blank" rel="noopener noreferrer">
             CyberBites Academy ↗
           </a>

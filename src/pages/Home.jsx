@@ -130,8 +130,8 @@ export default function Home() {
       <aside className="callout callout-end">
         <div>
           <p className="eyebrow">Career tracks</p>
-          <strong>Want to become a Java Developer or a Test Engineer?</strong>
-          <span className="muted"> Role-based courses for both live on our sister site, CyberBites Academy.</span>
+          <strong>Want to become a Java Developer, a Python Developer or a Test Engineer?</strong>
+          <span className="muted"> Role-based courses for all three live on our sister site, CyberBites Academy.</span>
         </div>
         <a className="btn primary" href="https://cyberbites-academy.netlify.app/" target="_blank" rel="noopener noreferrer">
           Visit CyberBites Academy ↗
