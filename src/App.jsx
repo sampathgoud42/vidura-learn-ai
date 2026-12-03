@@ -42,6 +42,7 @@ export default function App() {
       <main className="main">{view}</main>
       <footer className="footer">
         <span>Vidura Learn AI · original lessons, built for curious minds.</span>
+        <span className="footer-credit">Designed by Sampath</span>
         <span>Progress is stored only in this browser.</span>
       </footer>
     </div>

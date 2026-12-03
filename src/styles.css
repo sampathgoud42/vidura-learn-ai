@@ -290,3 +290,4 @@ button:disabled { cursor: default; }
 [data-theme='light'] .iso-right { fill: hsl(var(--k) 50% 60%); stroke: hsl(var(--k) 30% 40%); }
 [data-theme='light'] .iso-shadow { opacity: 0.12; }
 [data-theme='light'] .person-legs { fill: #3b3a55; }
+.footer-credit { color: var(--saffron); font-weight: 600; }
