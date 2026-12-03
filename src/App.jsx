@@ -24,12 +24,7 @@ export default function App() {
     <div className="app">
       <header className="topbar">
         <a className="brand" href="#/">
-          <span className="brand-mark" aria-hidden>
-            <svg viewBox="0 0 64 64" width="30" height="30">
-              <path d="M14 18 L32 48 L50 18" fill="none" stroke="currentColor" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
-              <circle cx="32" cy="18" r="5" fill="var(--mint)" />
-            </svg>
-          </span>
+          <img className="brand-mark" src="./vidura-logo.svg" alt="" width="34" height="34" />
           <span>
             <strong>Vidura</strong> <em>Learn AI</em>
           </span>
