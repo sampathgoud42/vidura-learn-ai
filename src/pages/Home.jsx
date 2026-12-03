@@ -72,17 +72,6 @@ export default function Home() {
         </div>
       </section>
 
-      <aside className="callout">
-        <div>
-          <p className="eyebrow">Career tracks</p>
-          <strong>Want to become a Java Developer or a Test Engineer?</strong>
-          <span className="muted"> Role-based courses for both live on our sister site, CyberBites Academy.</span>
-        </div>
-        <a className="btn primary" href="https://cyberbites-academy.netlify.app/" target="_blank" rel="noopener noreferrer">
-          Visit CyberBites Academy ↗
-        </a>
-      </aside>
-
       {results ? (
         <section className="section">
           <h2 className="section-title">
@@ -137,6 +126,17 @@ export default function Home() {
           ))}
         </>
       )}
+
+      <aside className="callout callout-end">
+        <div>
+          <p className="eyebrow">Career tracks</p>
+          <strong>Want to become a Java Developer or a Test Engineer?</strong>
+          <span className="muted"> Role-based courses for both live on our sister site, CyberBites Academy.</span>
+        </div>
+        <a className="btn primary" href="https://cyberbites-academy.netlify.app/" target="_blank" rel="noopener noreferrer">
+          Visit CyberBites Academy ↗
+        </a>
+      </aside>
     </div>
   );
 }

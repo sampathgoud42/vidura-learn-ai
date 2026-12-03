@@ -62,8 +62,7 @@ export default function App() {
       </header>
       <main className="main">{view}</main>
       <footer className="footer">
-        <span>Vidura Learn AI · original lessons, built for curious minds.</span>
-        <span className="footer-credit">Designed by Sampath</span>
+        <span>Vidura Learn AI by Sampath · original lessons, built for curious minds.</span>
         <span>
           Java Developer or Test Engineer?{' '}
           <a href="https://cyberbites-academy.netlify.app/" target="_blank" rel="noopener noreferrer">

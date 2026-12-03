@@ -312,3 +312,4 @@ button:disabled { cursor: default; }
 .sound-hint { align-self: center; font-size: .82rem; color: var(--saffron); animation: hint-pulse 1.6s ease-in-out infinite; }
 @keyframes hint-pulse { 50% { opacity: .55; } }
 @media (prefers-reduced-motion: reduce) { .sound-hint { animation: none; } }
+.callout-end { margin: 36px 0 8px; }
