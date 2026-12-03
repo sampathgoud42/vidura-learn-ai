@@ -63,7 +63,7 @@ export default {
         'An agent is an LLM running in a loop: decide the next step, act through a tool, observe the result, repeat until the goal is met or a limit is hit.',
         ['User', 'Agent runtime', 'LLM', 'Tools', 'Environment'],
         [
-          ['A goal, not a question', 0, 1, 'goal', 'The user gives an outcome to reach ("book a meeting with Priya next week"), not a single question.'],
+          ['A goal, not a question', 0, 1, 'goal', 'The user gives an outcome to reach ("book a meeting with Sampath next week"), not a single question.'],
           ['Think: choose a step', 1, 2, 'state', 'The runtime sends the goal, history and available tools to the model, which replies with either a tool call or a final answer.'],
           ['Act: call a tool', 2, 3, 'tool_call', 'The model does not execute anything. It emits a structured request; the runtime validates it and runs the real function.'],
           ['Touch the world', 3, 4, 'API call', 'The tool reads a calendar, queries a database or sends an email. This is where real side effects happen.'],

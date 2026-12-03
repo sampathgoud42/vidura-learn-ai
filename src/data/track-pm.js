@@ -100,7 +100,7 @@ export default {
       L('pm-levelling', 'Resource Levelling & Smoothing', 'I', 9, 'Fix over-allocated people by shifting tasks: levelling may move the end date; smoothing uses only float.',
         ['Schedule', 'Over-allocation', 'Levelling', 'Smoothing'],
         [
-          ['Spot', 0, 1, '150% Asha', 'One designer booked on two tasks at once.'],
+          ['Spot', 0, 1, '150% Sampath', 'One designer booked on two tasks at once.'],
           ['Level', 1, 2, 'delay task', 'Delay a task; end date may slip.'],
           ['Smooth', 1, 3, 'use float', 'Move only within float; end date holds.'],
           ['Choose', 2, 0, 'replan', 'Pick based on deadline flexibility.'],
