@@ -3,6 +3,11 @@ import { L, M } from './helpers.js';
 // "X vs Y" lessons: isometric scenes, pseudocode with per-step highlights,
 // and a side-by-side comparison panel (components/VersusPanel.jsx).
 
+// Stage layouts: option A runs along the upper lane in blue, option B along
+// the lower lane in amber, matching the colours of the comparison table.
+const laneA = (label, u, labelU) => ({ tone: 'info', label, u, v: [-2.65, -0.5], labelU });
+const laneB = (label, u, labelU) => ({ tone: 'warn', label, u, v: [0.5, 2.6], labelU });
+
 export default M('dsa-versus', 'DSA 11', 'X vs Y: Choosing the Right Structure', 'Common look-alikes compared side by side: how they differ, real-world uses, and when to pick each.', [
   L('vs-hashmap-hashtable', 'HashMap vs Hashtable (Java)', 'I', 9,
     'Both are Java hash tables with O(1) average lookups. Hashtable is the legacy, fully synchronized class; HashMap is the modern unsynchronized one; ConcurrentHashMap is the thread-safe choice today.',
@@ -19,6 +24,17 @@ export default M('dsa-versus', 'DSA 11', 'X vs Y: Choosing the Right Structure',
     ['A cache is updated by many request threads at once. Which map fits best?', ['HashMap', 'Hashtable', 'ConcurrentHashMap', 'TreeMap'], 2, 'It is thread-safe without one big lock, and has atomic update helpers.'],
     'Java HashMap vs Hashtable vs ConcurrentHashMap',
     {
+      flow: {
+        curve: true,
+        pos: [[0, -0.9], [3.2, 0], [0, 0.9], [3.2, -2.15], [3.2, 2.15]],
+        nodes: { 0: { role: 'thread' }, 1: { tone: 'warn' }, 2: { role: 'thread' }, 3: { tone: 'info' }, 4: { tone: 'good' } },
+        tones: { '0-3': 'info', '0-1': 'warn', '2-1': 'warn', '2-4': 'good' },
+        lanes: [
+          { tone: 'info', label: 'HashMap: one thread', u: [1.9, 5.6], v: [-3.3, -1.15], labelEnd: true },
+          { tone: 'warn', label: 'Hashtable: one big lock', u: [1.9, 5.6], v: [-1.0, 1.0], labelEnd: true },
+          { tone: 'good', label: 'ConcurrentHashMap: shared', u: [1.9, 5.6], v: [1.15, 3.3], labelEnd: true, labelAt: 'top' },
+        ],
+      },
       code: {
         lines: [
           '// Java',
@@ -57,15 +73,22 @@ export default M('dsa-versus', 'DSA 11', 'X vs Y: Choosing the Right Structure',
     ['Index', 'Array', 'Node A', 'Node B', 'Node C'],
     [
       ['Jump to item 5', 0, 1, 'a[5]', 'An array computes the address of item 5 directly: O(1).'],
-      ['Walk to item 5', 2, 4, 'next, next…', 'A linked list must follow pointers from the head: O(n).'],
+      ['Walk to item 5', 2, 3, 'next, next…', 'A linked list must follow pointers from the head: O(n).'],
       ['Insert in the middle', 1, 1, 'shift', 'An array shifts every later item one step: O(n).'],
-      ['Relink', 2, 3, 'relink', 'A linked list changes two pointers once you hold the node: O(1).'],
+      ['Relink', 3, 4, 'relink', 'A linked list changes two pointers once you hold the node: O(1).'],
       ['Cache friendly', 1, 1, 'contiguous', 'Arrays sit together in memory, so CPUs read them very fast. Lists scatter nodes and miss the cache.'],
     ],
     ['Arrays: fast indexing and scanning.', 'Linked lists: cheap insert and delete at a known node.', 'In practice dynamic arrays win most of the time.'],
     ['Which is faster for reading item 1,000 directly?', ['Linked list', 'Array', 'Both the same', 'Neither'], 1, 'Arrays index in O(1).'],
     'array vs linked list explained',
     {
+      flow: {
+        curve: true,
+        pos: [[0, -1.3], [2.4, -1.3], [0.4, 1.3], [2.4, 1.3], [4.4, 1.3]],
+        nodes: { 0: { kind: 'service', role: 'position' }, 1: { kind: 'store', role: 'array', tone: 'info' }, 2: { role: 'node' }, 3: { role: 'node' }, 4: { role: 'node' } },
+        tones: { '0-1': 'info', '2-3': 'warn', '3-4': 'warn' },
+        lanes: [laneA('Array: one block of memory', [-0.9, 5.3], 3.9), laneB('Linked list: nodes and pointers', [-0.9, 5.3], 1.4)],
+      },
       code: {
         lines: ['array: get(i) = data[i]                 // O(1)', 'list:  get(i): n = head; repeat i times: n = n.next   // O(n)', 'array: insertAt(i): shift right, then write   // O(n)', 'list:  insertAfter(a, x): x.next = a.next; a.next = x   // O(1)', 'arrays are contiguous → CPU cache friendly'],
         hl: [[1], [2], [3], [4], [5]],
@@ -98,6 +121,13 @@ export default M('dsa-versus', 'DSA 11', 'X vs Y: Choosing the Right Structure',
     ['Customer support tickets should be handled in arrival order. Which fits?', ['Stack', 'Queue', 'Heap', 'Tree'], 1, 'FIFO keeps it fair.'],
     'stack vs queue data structure',
     {
+      flow: {
+        curve: true,
+        pos: [[0, 0], [2.2, -1.3], [2.2, 1.3], [4.4, 0]],
+        nodes: { 1: { tone: 'info' }, 2: { tone: 'warn' } },
+        tones: { '0-1': 'info', '1-3': 'info', '0-2': 'warn', '2-3': 'warn' },
+        lanes: [laneA('Stack: last in, first out', [1.1, 5.4], 3.3), laneB('Queue: first in, first out', [1.1, 5.4], 3.3)],
+      },
       code: {
         lines: ['stack.push("A"); stack.push("B"); stack.push("C")', 'stack.pop()      // "C"  newest first (LIFO)', 'queue.add("A");  queue.add("B");  queue.add("C")', 'queue.poll()     // "A"  oldest first (FIFO)', '// Java: Deque<String> d = new ArrayDeque<>();  works as both'],
         hl: [[1, 3], [2], [4], [5]],
@@ -131,6 +161,13 @@ export default M('dsa-versus', 'DSA 11', 'X vs Y: Choosing the Right Structure',
     ['You need the fewest clicks between two web pages. Which search?', ['DFS', 'BFS', 'Either gives the shortest', 'Binary search'], 1, 'BFS reaches nodes in order of distance.'],
     'BFS vs DFS graph traversal',
     {
+      flow: {
+        curve: true,
+        pos: [[0, 0], [2.2, -1.3], [2.2, 1.3], [4.4, 1.3], [4.4, -1.3]],
+        nodes: { 1: { tone: 'info' }, 2: { tone: 'warn' }, 4: { role: 'target' } },
+        tones: { '0-1': 'info', '1-4': 'info', '0-2': 'warn', '2-3': 'warn' },
+        lanes: [laneA('BFS: ring by ring', [1.1, 5.5], 3.3), laneB('DFS: dive deep', [1.1, 5.5], 3.3)],
+      },
       code: {
         lines: ['visited = {start}', 'bfs: q = queue(start)', '     while q: u = q.popFront()', '         for v in adj[u] if v not in visited: visited.add(v); q.pushBack(v)', 'dfs(u): visited.add(u)', '        for v in adj[u] if v not in visited: dfs(v)'],
         hl: [[1], [2, 3, 4], [3, 4], [5, 6], [5, 6]],
@@ -163,6 +200,13 @@ export default M('dsa-versus', 'DSA 11', 'X vs Y: Choosing the Right Structure',
     ['You need to show unique tags in alphabetical order as they change. Which set?', ['HashSet', 'TreeSet', 'Either', 'An array'], 1, 'TreeSet keeps values sorted at all times.'],
     'Java HashSet vs TreeSet',
     {
+      flow: {
+        curve: true,
+        pos: [[0, 0], [2.2, -1.3], [2.2, 1.3], [4.4, 1.3]],
+        nodes: { 1: { tone: 'info' }, 2: { tone: 'warn' } },
+        tones: { '0-1': 'info', '0-2': 'warn', '2-3': 'warn' },
+        lanes: [laneA('HashSet: hashing, no order', [1.1, 5.5], 3.3), laneB('TreeSet: sorted tree', [1.1, 5.5], 3.3)],
+      },
       code: {
         lines: ['// Java', 'Set<String> seen = new HashSet<>();', 'seen.add("kiwi"); seen.add("kiwi");   // still one', 'seen.contains("kiwi");                // O(1) average', 'TreeSet<Integer> prices = new TreeSet<>(List.of(20, 50, 80));', 'prices.first();         // 20, always sorted', 'prices.ceiling(45);     // 50: smallest ≥ 45', 'prices.subSet(20, 80);  // range view'],
         hl: [[2, 3], [4], [5, 6], [7, 8]],
