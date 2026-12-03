@@ -1,0 +1,26 @@
+// Compact authoring helpers for lesson content.
+// L(id, title, level, minutes, summary, actors, scenes, takeaways, quiz, videoQuery)
+//   level: 'B' beginner | 'I' intermediate | 'A' advanced
+//   scenes: [title, fromActorIndex, toActorIndex, packetLabel, narration]
+//   quiz: [question, options[], correctIndex, explanation]
+const LEVELS = { B: 'Beginner', I: 'Intermediate', A: 'Advanced' };
+
+export function L(id, title, level, minutes, summary, actors, scenes, takeaways, quiz, video) {
+  return {
+    id,
+    title,
+    level: LEVELS[level] || level,
+    minutes,
+    summary,
+    actors,
+    scenes: scenes.map(([t, from, to, packet, text]) => ({ title: t, from, to, packet, text })),
+    takeaways,
+    quiz: quiz ? { q: quiz[0], options: quiz[1], answer: quiz[2], why: quiz[3] } : null,
+    video: video || title,
+  };
+}
+
+// M(id, code, title, blurb, lessons[])
+export function M(id, code, title, blurb, lessons) {
+  return { id, code, title, blurb, lessons };
+}
