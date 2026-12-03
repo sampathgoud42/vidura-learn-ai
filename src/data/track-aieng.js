@@ -146,7 +146,7 @@ export default {
           ['Data path', 4, 1, 'prompts', 'Check data retention, region and compliance terms.'],
           ['Open weights', 0, 2, 'download', 'Download weights you can run anywhere, fine-tune and inspect.'],
           ['You run it', 2, 3, 'serve', 'You own serving, scaling, patching and GPU costs.'],
-          ['Hybrid', 3, 0, 'both', 'Many teams use hosted frontier models for hard tasks and small open models for high-volume or private ones.'],
+          ['Hybrid', 0, 0, 'both', 'Many teams use hosted frontier models for hard tasks and small open models for high-volume or private ones.'],
         ],
         ['Hosted = capability and speed to start.', 'Open = control and privacy.', 'Hybrid is common.'],
         ['A key advantage of open-weight models is…', ['No infrastructure needed', 'Full control over where they run and how they are fine-tuned', 'Always the most capable', 'Free GPUs'], 1, 'You can host and customize them.'],

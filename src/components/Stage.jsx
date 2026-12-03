@@ -109,11 +109,22 @@ export default function Stage({ lesson, sceneIndex, hue }) {
   // Painter's order: draw actors further back first.
   const order = lesson.actors.map((_, i) => i).sort((a, b) => grid[a].gx + grid[a].gy - (grid[b].gx + grid[b].gy));
 
-  // Lane bands, in screen space.
+  // Lane bands, in screen space. The label goes inside the band (top edge, or
+  // bottom edge for lanes below the middle, clear of incoming arrows) or just
+  // outside it ('above' / 'below'); labelU centres it on a column, labelEnd
+  // right-aligns it.
   const lanes = (flow.lanes || []).map((ln) => {
     const g0 = toGrid([ln.u[0], ln.v[0]]), g1 = toGrid([ln.u[1], ln.v[1]]);
     const p0 = pts.project(g0.gx, g0.gy), p1 = pts.project(g1.gx, g1.gy);
-    return { ...ln, x: Math.min(p0.x, p1.x), y: Math.min(p0.y, p1.y), w: Math.abs(p1.x - p0.x), h: Math.abs(p1.y - p0.y) };
+    const x = Math.min(p0.x, p1.x), y = Math.min(p0.y, p1.y), w = Math.abs(p1.x - p0.x), h = Math.abs(p1.y - p0.y);
+    const at = ln.labelAt || (ln.v[0] >= 0 ? 'bottom' : 'top');
+    const outside = at === 'above' || at === 'below';
+    const ly = { top: y + 22, bottom: y + h - 12, above: y - 9, below: y + h + 17 }[at];
+    let lx = x + 16, anchor = 'start';
+    if (ln.labelEnd) (lx = x + w - 16), (anchor = 'end');
+    else if (ln.labelU != null) (lx = pts.project(ln.labelU, -ln.labelU).x), (anchor = 'middle');
+    else if (outside) (lx = x + w / 2), (anchor = 'middle');
+    return { ...ln, x, y, w, h, lx, ly, anchor };
   });
 
   const marker = (tone, on) => `url(#${uid}-arr-${on ? 'on-' : ''}${tone || 'n'})`;
@@ -158,14 +169,7 @@ export default function Stage({ lesson, sceneIndex, hue }) {
         <g key={`lane-${k}`} className={`lane tone-${ln.tone || 'n'}`}>
           <rect x={ln.x} y={ln.y} width={ln.w} height={ln.h} rx="22" className="lane-band" />
           {ln.label && (
-            // Lanes below the middle carry their label on the bottom edge, clear of incoming arrows;
-            // labelU centres it at a chosen column, labelEnd puts it at the right end.
-            <text
-              x={ln.labelEnd ? ln.x + ln.w - 16 : ln.labelU != null ? pts.project(toGrid([ln.labelU, 0]).gx, toGrid([ln.labelU, 0]).gy).x : ln.x + 16}
-              y={(ln.labelAt || (ln.v[0] >= 0 ? 'bottom' : 'top')) === 'bottom' ? ln.y + ln.h - 12 : ln.y + 22}
-              textAnchor={ln.labelEnd ? 'end' : ln.labelU != null ? 'middle' : 'start'}
-              className="lane-label"
-            >
+            <text x={ln.lx} y={ln.ly} textAnchor={ln.anchor} className="lane-label">
               {ln.label}
             </text>
           )}

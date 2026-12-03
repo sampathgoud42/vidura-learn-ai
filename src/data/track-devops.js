@@ -81,7 +81,8 @@ export default {
       L('dv-bluegreen-canary', 'Blue-Green vs Canary Deployments', 'I', 9, 'Blue-green switches all traffic between two full environments; canary shifts traffic gradually while watching health.',
         ['Router', 'Blue (v1)', 'Green (v2)', 'Metrics', 'Users'],
         [
-          ['Blue serves', 0, 1, '100%', 'Users are on blue.'],
+          ['Users arrive', 4, 0, 'requests', 'All user traffic enters through one router or load balancer.'],
+          ['Blue serves', 0, 1, '100%', 'The router sends every user to blue, the live version.'],
           ['Deploy green', 2, 2, 'v2 idle', 'Green is deployed and tested privately.'],
           ['Blue-green switch', 0, 2, '100% → green', 'Flip the router; blue stays as instant rollback.'],
           ['Canary step', 0, 2, '1% → 10% → 50%', 'Or shift traffic in steps.'],

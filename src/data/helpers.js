@@ -22,6 +22,13 @@ export function L(id, title, level, minutes, summary, actors, scenes, takeaways,
   };
 }
 
+// Lanes for "A vs B" stage layouts (see components/Stage.jsx): option A in the
+// upper lane in blue, option B in the lower lane in amber, matching the
+// colours of the comparison table. labelU centres the label at that column.
+// The labels sit just outside the bands, so they never cover an actor's name.
+export const laneA = (label, u, labelU) => ({ tone: 'info', label, u, v: [-2.3, -0.5], labelU, labelAt: 'above' });
+export const laneB = (label, u, labelU) => ({ tone: 'warn', label, u, v: [0.5, 2.45], labelU, labelAt: 'below' });
+
 // M(id, code, title, blurb, lessons[])
 export function M(id, code, title, blurb, lessons) {
   return { id, code, title, blurb, lessons };

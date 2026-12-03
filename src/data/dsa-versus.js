@@ -1,12 +1,7 @@
-import { L, M } from './helpers.js';
+import { L, M, laneA, laneB } from './helpers.js';
 
 // "X vs Y" lessons: isometric scenes, pseudocode with per-step highlights,
 // and a side-by-side comparison panel (components/VersusPanel.jsx).
-
-// Stage layouts: option A runs along the upper lane in blue, option B along
-// the lower lane in amber, matching the colours of the comparison table.
-const laneA = (label, u, labelU) => ({ tone: 'info', label, u, v: [-2.65, -0.5], labelU });
-const laneB = (label, u, labelU) => ({ tone: 'warn', label, u, v: [0.5, 2.6], labelU });
 
 export default M('dsa-versus', 'DSA 11', 'X vs Y: Choosing the Right Structure', 'Common look-alikes compared side by side: how they differ, real-world uses, and when to pick each.', [
   L('vs-hashmap-hashtable', 'HashMap vs Hashtable (Java)', 'I', 9,
@@ -87,7 +82,7 @@ export default M('dsa-versus', 'DSA 11', 'X vs Y: Choosing the Right Structure',
         pos: [[0, -1.3], [2.4, -1.3], [0.4, 1.3], [2.4, 1.3], [4.4, 1.3]],
         nodes: { 0: { kind: 'service', role: 'position' }, 1: { kind: 'store', role: 'array', tone: 'info' }, 2: { role: 'node' }, 3: { role: 'node' }, 4: { role: 'node' } },
         tones: { '0-1': 'info', '2-3': 'warn', '3-4': 'warn' },
-        lanes: [laneA('Array: one block of memory', [-0.9, 5.3], 3.9), laneB('Linked list: nodes and pointers', [-0.9, 5.3], 1.4)],
+        lanes: [laneA('Array: one block of memory', [-0.9, 5.3]), laneB('Linked list: nodes and pointers', [-0.9, 5.3])],
       },
       code: {
         lines: ['array: get(i) = data[i]                 // O(1)', 'list:  get(i): n = head; repeat i times: n = n.next   // O(n)', 'array: insertAt(i): shift right, then write   // O(n)', 'list:  insertAfter(a, x): x.next = a.next; a.next = x   // O(1)', 'arrays are contiguous → CPU cache friendly'],
@@ -126,7 +121,7 @@ export default M('dsa-versus', 'DSA 11', 'X vs Y: Choosing the Right Structure',
         pos: [[0, 0], [2.2, -1.3], [2.2, 1.3], [4.4, 0]],
         nodes: { 1: { tone: 'info' }, 2: { tone: 'warn' } },
         tones: { '0-1': 'info', '1-3': 'info', '0-2': 'warn', '2-3': 'warn' },
-        lanes: [laneA('Stack: last in, first out', [1.1, 5.4], 3.3), laneB('Queue: first in, first out', [1.1, 5.4], 3.3)],
+        lanes: [laneA('Stack: last in, first out', [1.1, 5.4]), laneB('Queue: first in, first out', [1.1, 5.4])],
       },
       code: {
         lines: ['stack.push("A"); stack.push("B"); stack.push("C")', 'stack.pop()      // "C"  newest first (LIFO)', 'queue.add("A");  queue.add("B");  queue.add("C")', 'queue.poll()     // "A"  oldest first (FIFO)', '// Java: Deque<String> d = new ArrayDeque<>();  works as both'],
@@ -166,7 +161,7 @@ export default M('dsa-versus', 'DSA 11', 'X vs Y: Choosing the Right Structure',
         pos: [[0, 0], [2.2, -1.3], [2.2, 1.3], [4.4, 1.3], [4.4, -1.3]],
         nodes: { 1: { tone: 'info' }, 2: { tone: 'warn' }, 4: { role: 'target' } },
         tones: { '0-1': 'info', '1-4': 'info', '0-2': 'warn', '2-3': 'warn' },
-        lanes: [laneA('BFS: ring by ring', [1.1, 5.5], 3.3), laneB('DFS: dive deep', [1.1, 5.5], 3.3)],
+        lanes: [laneA('BFS: ring by ring', [1.1, 5.5]), laneB('DFS: dive deep', [1.1, 5.5])],
       },
       code: {
         lines: ['visited = {start}', 'bfs: q = queue(start)', '     while q: u = q.popFront()', '         for v in adj[u] if v not in visited: visited.add(v); q.pushBack(v)', 'dfs(u): visited.add(u)', '        for v in adj[u] if v not in visited: dfs(v)'],
@@ -205,7 +200,7 @@ export default M('dsa-versus', 'DSA 11', 'X vs Y: Choosing the Right Structure',
         pos: [[0, 0], [2.2, -1.3], [2.2, 1.3], [4.4, 1.3]],
         nodes: { 1: { tone: 'info' }, 2: { tone: 'warn' } },
         tones: { '0-1': 'info', '0-2': 'warn', '2-3': 'warn' },
-        lanes: [laneA('HashSet: hashing, no order', [1.1, 5.5], 3.3), laneB('TreeSet: sorted tree', [1.1, 5.5], 3.3)],
+        lanes: [laneA('HashSet: hashing, no order', [1.1, 5.5]), laneB('TreeSet: sorted tree', [1.1, 5.5])],
       },
       code: {
         lines: ['// Java', 'Set<String> seen = new HashSet<>();', 'seen.add("kiwi"); seen.add("kiwi");   // still one', 'seen.contains("kiwi");                // O(1) average', 'TreeSet<Integer> prices = new TreeSet<>(List.of(20, 50, 80));', 'prices.first();         // 20, always sorted', 'prices.ceiling(45);     // 50: smallest ≥ 45', 'prices.subSet(20, 80);  // range view'],

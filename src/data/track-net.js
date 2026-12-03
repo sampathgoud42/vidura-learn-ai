@@ -46,7 +46,7 @@ export default {
         [
           ['Ports', 0, 1, '443', 'The 4-tuple identifies each connection.'],
           ['Multiplex', 1, 3, 'many flows', 'One host, many conversations.'],
-          ['UDP', 2, 3, 'datagram', 'No handshake, no retransmit: DNS, games, voice.'],
+          ['UDP', 2, 1, 'datagram', 'No handshake, no retransmit: DNS, games, voice.'],
           ['QUIC', 3, 3, 'UDP + reliability', 'QUIC builds reliable streams on UDP.'],
         ],
         ['4-tuple identifies a connection.', 'UDP for low latency.', 'QUIC on UDP.'],

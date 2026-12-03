@@ -2,6 +2,7 @@ import ai from './track-ai.js';
 import aieng from './track-aieng.js';
 import aws from './track-aws.js';
 import dsaCode from './dsa-code.js';
+import flows from './flows.js';
 import azure from './track-azure.js';
 import aiops from './track-aiops.js';
 import devops from './track-devops.js';
@@ -24,6 +25,7 @@ for (const track of tracks) {
       lesson.moduleCode = mod.code;
       lesson.moduleTitle = mod.title;
       if (!lesson.code && dsaCode[lesson.id]) lesson.code = dsaCode[lesson.id];
+      if (!lesson.flow && flows[lesson.id]) lesson.flow = flows[lesson.id];
       lessons.push(lesson);
     }
   }

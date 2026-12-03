@@ -190,6 +190,7 @@ export default {
         ['Events', 'Batch job', 'Stream job', 'Windows', 'Results'],
         [
           ['Batch', 0, 1, 'nightly', 'High throughput, high latency.'],
+          ['Batch results', 1, 4, 'report', 'A batch job writes its results once per run, hours after the events happened.'],
           ['Stream', 0, 2, 'continuous', 'Low latency, more complex.'],
           ['Windows', 2, 3, '5-min', 'Group events by time windows.'],
           ['Late data', 3, 3, 'watermarks', 'Watermarks decide when a window is complete.'],
