@@ -1,4 +1,5 @@
 import { L, M } from './helpers.js';
+import dsaVersus from './dsa-versus.js';
 
 const q = (question, options, answer, why) => [question, options, answer, why];
 
@@ -390,5 +391,6 @@ export default {
         ['State shape → pattern.', 'Order of filling matters.', 'Bitmask for small sets.'],
         q('Travelling salesman for 15 cities fits…', ['Grid DP', 'Bitmask DP', 'Greedy', 'BFS'], 1, 'State = visited set + position.'), 'dynamic programming patterns'),
     ]),
+    dsaVersus,
   ],
 };

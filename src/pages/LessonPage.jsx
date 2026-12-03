@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Stage from '../components/Stage.jsx';
 import PromptCompare from '../components/PromptCompare.jsx';
 import CourseSidebar from '../components/CourseSidebar.jsx';
+import VersusPanel from '../components/VersusPanel.jsx';
 import { lessonById, trackById, neighbours, videoSearchUrl } from '../data/index.js';
 import { progress, useProgress, getPlayPrefs, savePlayPref } from '../store.js';
 
@@ -241,6 +242,7 @@ export default function LessonPage({ id }) {
         </section>
 
         {lesson.compare && <PromptCompare compare={lesson.compare} />}
+        {lesson.versus && <VersusPanel versus={lesson.versus} />}
 
         <div className="lesson-foot">
           {prev ? <a href={`#/lesson/${prev.id}`}>← {prev.title}</a> : <span />}
@@ -297,26 +299,54 @@ export default function LessonPage({ id }) {
           </div>
         </section>
 
-        <section className="cr-card cr-flow">
-          <h3 className="cr-h">☰ Scene flow</h3>
-          <ol className="cr-code">
-            {lesson.scenes.map((s, n) => (
-              <li key={n} className={n === i && !showRecap ? 'on' : n < i || showRecap ? 'past' : ''}>
-                <button onClick={() => go(n)}>
-                  <span className="cr-ln">{n + 1}</span>
-                  <span className="cr-from">{lesson.actors[s.from]}</span>
-                  {s.from !== s.to && (
-                    <>
-                      <span className="cr-arrow"> → </span>
-                      <span className="cr-to">{lesson.actors[s.to]}</span>
-                    </>
-                  )}
-                  <span className="cr-pkt">: {s.packet}</span>
-                </button>
-              </li>
-            ))}
-          </ol>
-        </section>
+        {lesson.code ? (
+          <section className="cr-card cr-pseudo">
+            <h3 className="cr-h">☰ Pseudocode</h3>
+            <ol className="cr-code pseudo" aria-label="Pseudocode, current step highlighted">
+              {lesson.code.lines.map((line, n) => {
+                const hl = !showRecap && (lesson.code.hl[i] || []).includes(n + 1);
+                return (
+                  <li key={n} className={hl ? 'on' : ''} aria-current={hl ? 'step' : undefined}>
+                    <span className="cr-ln">{n + 1}</span>
+                    <code>{line.replace(/(\S)\s{3,}\/\//, '$1  //') || ' '}</code>
+                  </li>
+                );
+              })}
+            </ol>
+          </section>
+        ) : (
+          <section className="cr-card cr-flow">
+            <h3 className="cr-h">☰ Scene flow</h3>
+            <ol className="cr-code">
+              {lesson.scenes.map((s, n) => (
+                <li key={n} className={n === i && !showRecap ? 'on' : n < i || showRecap ? 'past' : ''}>
+                  <button onClick={() => go(n)}>
+                    <span className="cr-ln">{n + 1}</span>
+                    <span className="cr-from">{lesson.actors[s.from]}</span>
+                    {s.from !== s.to && (
+                      <>
+                        <span className="cr-arrow"> → </span>
+                        <span className="cr-to">{lesson.actors[s.to]}</span>
+                      </>
+                    )}
+                    <span className="cr-pkt">: {s.packet}</span>
+                  </button>
+                </li>
+              ))}
+            </ol>
+          </section>
+        )}
+
+        {lesson.code?.examples && (
+          <section className="cr-card cr-examples">
+            <h3 className="cr-h">🌍 Real-world examples</h3>
+            <ul>
+              {lesson.code.examples.map((e) => (
+                <li key={e}>{e}</li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         <section className="cr-card cr-stats">
           <h3 className="cr-h">Who has acted so far</h3>
