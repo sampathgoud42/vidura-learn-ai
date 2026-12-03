@@ -1,0 +1,12 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# SPA fallback (routes are hash-based, but this keeps deep links safe).
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

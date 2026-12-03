@@ -261,3 +261,32 @@ button:disabled { cursor: default; }
 @media (prefers-reduced-motion: reduce) {
   *, .edge-active, .pulse { animation: none !important; transition: none !important; }
 }
+
+/* Isometric stage */
+.stage-svg.iso { background: linear-gradient(180deg, var(--bg-2), color-mix(in srgb, var(--bg-2) 70%, var(--surface))); }
+.floor-line { stroke: var(--line); stroke-width: 1; opacity: 0.55; }
+.iso-edge { fill: none; stroke: var(--muted); stroke-opacity: 0.35; stroke-width: 2; stroke-linejoin: round; }
+.iso-edge-active { fill: none; stroke: var(--saffron); stroke-width: 3; stroke-linejoin: round; stroke-dasharray: 9 7; animation: dash 0.9s linear infinite; }
+.iso-actor { --k: 265; }
+.iso-top { fill: hsl(var(--k) 55% 72%); stroke: hsl(var(--k) 35% 30%); stroke-width: 1.4; stroke-linejoin: round; }
+.iso-left { fill: hsl(var(--k) 45% 55%); stroke: hsl(var(--k) 35% 30%); stroke-width: 1.4; stroke-linejoin: round; }
+.iso-right { fill: hsl(var(--k) 42% 42%); stroke: hsl(var(--k) 35% 30%); stroke-width: 1.4; stroke-linejoin: round; }
+.iso-band { fill: none; stroke: hsl(var(--k) 35% 30%); stroke-width: 1.2; opacity: 0.7; }
+.iso-icon { fill: none; stroke: hsl(var(--k) 40% 22%); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.iso-led { fill: hsl(var(--k) 80% 85%); }
+.iso-shadow { fill: #000; opacity: 0.22; }
+.iso-halo { fill: none; stroke: var(--saffron); stroke-width: 2.5; stroke-dasharray: 6 6; opacity: 0.9; animation: dash 1.6s linear infinite; }
+.iso-actor:not(.seen):not(.on) { opacity: 0.55; }
+.iso-actor.on .iso-top { fill: hsl(var(--k) 70% 80%); }
+.iso-label { fill: var(--text); font: 700 14px var(--sans); paint-order: stroke; stroke: var(--bg-2); stroke-width: 4px; }
+.iso-role { fill: var(--muted); font: 500 11.5px var(--sans); paint-order: stroke; stroke: var(--bg-2); stroke-width: 4px; }
+.person-legs { fill: #2b2a44; }
+.iso-actor.kind-person .person-body { fill: hsl(calc(var(--k) + 330) 60% 60%); stroke: rgba(0,0,0,.25); }
+.person-hair { fill: #2a1d17; }
+.packet-stem { stroke: var(--saffron); stroke-width: 2; }
+.packet-dot { fill: var(--saffron); opacity: 0.5; }
+[data-theme='light'] .iso-top { fill: hsl(var(--k) 60% 84%); stroke: hsl(var(--k) 30% 40%); }
+[data-theme='light'] .iso-left { fill: hsl(var(--k) 55% 70%); stroke: hsl(var(--k) 30% 40%); }
+[data-theme='light'] .iso-right { fill: hsl(var(--k) 50% 60%); stroke: hsl(var(--k) 30% 40%); }
+[data-theme='light'] .iso-shadow { opacity: 0.12; }
+[data-theme='light'] .person-legs { fill: #3b3a55; }
