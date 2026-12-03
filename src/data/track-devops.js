@@ -70,6 +70,7 @@ export default {
       L('dv-deploy-strategies', 'Deployment Strategies', 'I', 7, 'Rolling, recreate, blue-green and canary releases trade speed, cost and risk.',
         ['Pipeline', 'v1 fleet', 'v2 fleet', 'Load balancer', 'Users'],
         [
+          ['Live traffic', 4, 3, 'requests', 'Users reach the app through a load balancer, which decides which version serves them.'],
           ['Recreate', 0, 1, 'stop all', 'Stop v1, start v2: simple, but downtime.'],
           ['Rolling', 0, 2, 'one by one', 'Replace instances gradually.'],
           ['Blue-green', 3, 2, 'switch', 'Run v2 beside v1 and switch traffic at once.'],
@@ -81,7 +82,8 @@ export default {
       L('dv-bluegreen-canary', 'Blue-Green vs Canary Deployments', 'I', 9, 'Blue-green switches all traffic between two full environments; canary shifts traffic gradually while watching health.',
         ['Router', 'Blue (v1)', 'Green (v2)', 'Metrics', 'Users'],
         [
-          ['Blue serves', 0, 1, '100%', 'Users are on blue.'],
+          ['Users arrive', 4, 0, 'requests', 'All user traffic enters through one router or load balancer.'],
+          ['Blue serves', 0, 1, '100%', 'The router sends every user to blue, the live version.'],
           ['Deploy green', 2, 2, 'v2 idle', 'Green is deployed and tested privately.'],
           ['Blue-green switch', 0, 2, '100% → green', 'Flip the router; blue stays as instant rollback.'],
           ['Canary step', 0, 2, '1% → 10% → 50%', 'Or shift traffic in steps.'],
@@ -130,7 +132,7 @@ export default {
       L('dv-docker', 'Docker & Container Images', 'B', 7, 'A container image packages an app with its dependencies in layers; a container is a running instance.',
         ['Dockerfile', 'Build', 'Layers', 'Registry', 'Container'],
         [
-          ['Recipe', 0, 1, 'FROM node:22', 'A Dockerfile lists build steps.'],
+          ['Recipe', 0, 1, 'FROM node:24', 'A Dockerfile lists build steps.'],
           ['Layers', 1, 2, 'cached', 'Each step is a cached layer; order steps from least to most changing.'],
           ['Multi-stage', 1, 2, 'small image', 'Build in one stage, copy outputs to a slim runtime image.'],
           ['Push', 2, 3, 'tag', 'Push tagged images to a registry.'],

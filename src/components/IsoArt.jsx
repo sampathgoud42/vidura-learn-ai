@@ -61,7 +61,26 @@ function Person({ seed }) {
   );
 }
 
-export function IsoActor({ x, y, name, kind, hue, active, seen }) {
+// A short stack of paper sheets: prompts, drafts and answers.
+function Sheets({ r, h }) {
+  const dx = 2 * r * C;
+  const sheet = (yy, cls) => (
+    <g key={yy} className={cls}>
+      <path d={`M${-dx} ${yy} L0 ${yy + r} L0 ${yy + r - 5} L${-dx} ${yy - 5} Z`} className="iso-left" />
+      <path d={`M${dx} ${yy} L0 ${yy + r} L0 ${yy + r - 5} L${dx} ${yy - 5} Z`} className="iso-right" />
+      <path d={`M0 ${yy - 5 - r} L${dx} ${yy - 5} L0 ${yy - 5 + r} L${-dx} ${yy - 5} Z`} className="iso-top" />
+    </g>
+  );
+  const levels = [0, -(h - 5) / 2, -(h - 5)];
+  return (
+    <g>
+      {levels.map((yy) => sheet(yy))}
+      <path d="M6 6h12M6 10h12M6 14h9M6 18h6" transform={topFaceMatrix(0, -h, r * 1.2)} className="iso-icon" />
+    </g>
+  );
+}
+
+export function IsoActor({ x, y, name, kind, hue, active, seen, tone, mark }) {
   const r = 24;
   const labelY = kind.type === 'person' ? 26 : r + 26;
   const seed = [...name].reduce((n, ch) => n + ch.charCodeAt(0), 0);
@@ -79,6 +98,13 @@ export function IsoActor({ x, y, name, kind, hue, active, seen }) {
       {kind.type === 'brain' && <Box r={r * 1.05} h={kind.height} icon="brain" />}
       {kind.type === 'phone' && <Box r={r * 0.8} h={kind.height} icon="phone" />}
       {kind.type === 'service' && <Box r={r} h={kind.height} icon="service" />}
+      {kind.type === 'doc' && <Sheets r={r} h={kind.height} />}
+      {mark && (
+        <g transform={`translate(${r * 1.5} ${-kind.height - 18})`} className={`iso-mark tone-${tone || 'n'}`}>
+          <circle r="11" />
+          <path d={mark === 'yes' ? 'M-5 0.5 L-1.5 4 L5.5 -3.5' : 'M-4 -4 L4 4 M4 -4 L-4 4'} />
+        </g>
+      )}
       <text className="iso-label" textAnchor="middle" y={labelY}>{name}</text>
       <text className="iso-role" textAnchor="middle" y={labelY + 16}>{kind.role}</text>
     </g>

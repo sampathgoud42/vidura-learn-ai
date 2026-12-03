@@ -265,8 +265,30 @@ button:disabled { cursor: default; }
 /* Isometric stage */
 .stage-svg.iso { background: linear-gradient(180deg, var(--bg-2), color-mix(in srgb, var(--bg-2) 70%, var(--surface))); }
 .floor-line { stroke: var(--line); stroke-width: 1; opacity: 0.55; }
-.iso-edge { fill: none; stroke: var(--muted); stroke-opacity: 0.35; stroke-width: 2; stroke-linejoin: round; }
-.iso-edge-active { fill: none; stroke: var(--saffron); stroke-width: 3; stroke-linejoin: round; stroke-dasharray: 9 7; animation: dash 0.9s linear infinite; }
+/* Connections: every path carries an arrowhead; flows may be toned good/bad/warn/info. */
+.stage-svg { --tone-n: var(--saffron); --tone-good: #34c77b; --tone-bad: #ff5d5d; --tone-warn: #f5a524; --tone-info: #4aa8ff; }
+[data-theme='light'] .stage-svg { --tone-good: #17a35a; --tone-bad: #e03b3b; --tone-info: #1f7fd6; }
+.tone-good { --tc: var(--tone-good); } .tone-bad { --tc: var(--tone-bad); } .tone-warn { --tc: var(--tone-warn); } .tone-info { --tc: var(--tone-info); }
+.iso-edge { fill: none; stroke: var(--muted); stroke-opacity: 0.4; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; transition: stroke-opacity .3s; }
+.iso-edge.seen { stroke-opacity: 0.7; }
+.iso-edge:not(.tone-n) { stroke: var(--tc); stroke-opacity: 0.35; stroke-width: 2.6; }
+.iso-edge:not(.tone-n).seen { stroke-opacity: 0.85; }
+.arr-head { fill: var(--muted); fill-opacity: 0.6; }
+.arr-head:not(.tone-n) { fill: var(--tc); fill-opacity: 0.9; }
+.arr-head.on { fill: var(--saffron); fill-opacity: 1; }
+.arr-head.on:not(.tone-n) { fill: var(--tc); }
+.active-edge { --tc: var(--saffron); }
+.active-edge.tone-good { --tc: var(--tone-good); } .active-edge.tone-bad { --tc: var(--tone-bad); } .active-edge.tone-warn { --tc: var(--tone-warn); } .active-edge.tone-info { --tc: var(--tone-info); }
+.iso-edge-glow { fill: none; stroke: var(--tc); stroke-width: 9; stroke-opacity: 0.55; stroke-linecap: round; stroke-linejoin: round; }
+.iso-edge-active { fill: none; stroke: var(--tc); stroke-width: 3.4; stroke-linejoin: round; stroke-linecap: round; stroke-dasharray: 9 7; animation: dash 0.9s linear infinite; }
+.lane-band { fill: var(--tc, var(--muted)); fill-opacity: 0.08; stroke: var(--tc, var(--muted)); stroke-opacity: 0.35; stroke-width: 1.4; stroke-dasharray: 6 6; }
+.lane-label { fill: var(--tc, var(--muted)); font: 800 12px var(--sans); letter-spacing: .12em; text-transform: uppercase; }
+.iso-mark circle { fill: var(--tc, var(--muted)); stroke: var(--bg-2); stroke-width: 3; }
+.iso-mark path { fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.packet:not(.tone-n) .packet-pill { fill: var(--tc); filter: drop-shadow(0 4px 10px color-mix(in srgb, var(--tc) 55%, transparent)); }
+.packet:not(.tone-n) .packet-text { fill: #fff; }
+.packet:not(.tone-n) .packet-stem { stroke: var(--tc); }
+.packet:not(.tone-n) .packet-dot { fill: var(--tc); }
 .iso-actor { --k: 265; }
 .iso-top { fill: hsl(var(--k) 55% 72%); stroke: hsl(var(--k) 35% 30%); stroke-width: 1.4; stroke-linejoin: round; }
 .iso-left { fill: hsl(var(--k) 45% 55%); stroke: hsl(var(--k) 35% 30%); stroke-width: 1.4; stroke-linejoin: round; }

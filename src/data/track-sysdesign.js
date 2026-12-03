@@ -36,7 +36,7 @@ export default {
           ['Latency', 0, 1, 'ms', 'Time for one request.'],
           ['Throughput', 1, 1, 'req/s', 'Requests handled per second.'],
           ['Distribution', 1, 2, 'buckets', 'Record a histogram, not just an average.'],
-          ['Tail', 2, 3, 'p99=900ms', 'p99 is the experience of 1 in 100 requests, and fan-out makes tails common.'],
+          ['Tail', 2, 3, 'p99=900ms', 'At p99, 1 in 100 requests is slower than this, and fan-out makes those slow requests common.'],
           ['Little\'s law', 3, 3, 'L=λW', 'Concurrency = throughput × latency.'],
         ],
         ['Track p50, p95, p99.', 'Tail latency amplifies with fan-out.', 'Little\'s law links the three.'],
@@ -190,6 +190,7 @@ export default {
         ['Events', 'Batch job', 'Stream job', 'Windows', 'Results'],
         [
           ['Batch', 0, 1, 'nightly', 'High throughput, high latency.'],
+          ['Batch results', 1, 4, 'report', 'A batch job writes its results once per run, hours after the events happened.'],
           ['Stream', 0, 2, 'continuous', 'Low latency, more complex.'],
           ['Windows', 2, 3, '5-min', 'Group events by time windows.'],
           ['Late data', 3, 3, 'watermarks', 'Watermarks decide when a window is complete.'],

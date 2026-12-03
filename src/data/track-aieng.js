@@ -17,7 +17,7 @@ export default {
         ['Model layer', 'CPU', 'GPU', 'Memory (HBM)', 'Result'],
         [
           ['Work is matrix math', 0, 0, 'W × x', 'Each layer multiplies a weight matrix by an input vector. A large model does trillions of multiply-adds per answer.'],
-          ['CPU: few strong cores', 0, 1, 'sequential', 'A CPU has a handful to a few dozen powerful cores, great at branching logic, operating systems and databases.'],
+          ['CPU: few strong cores', 0, 1, 'sequential', 'A CPU has a handful of powerful cores in a laptop and up to a couple of hundred in a big server, great at branching logic, operating systems and databases.'],
           ['Too slow for big matrices', 1, 4, 'slow', 'Spread over a few cores, the same matrix multiply takes far longer. CPUs still run small models and the code around AI.'],
           ['GPU: thousands of small cores', 0, 2, 'parallel', 'A GPU has thousands of simpler cores built to run the same operation on many numbers at once, first for graphics pixels, now for tensors.'],
           ['Tensor cores', 2, 2, 'FP16/FP8', 'Modern GPUs add tensor cores that multiply small matrices at low precision in one step, multiplying throughput.'],
@@ -102,7 +102,7 @@ export default {
         ['Requests', 'Router', 'Batch API', 'Streaming API', 'Semantic cache'],
         [
           ['Is it urgent?', 0, 1, 'request', 'Split work by whether a person is waiting.'],
-          ['Batch the rest', 1, 2, 'jobs', 'Offline jobs (tagging, summarising archives) can use batch endpoints, often discounted, finishing within hours.'],
+          ['Batch the rest', 1, 2, 'jobs', 'Offline jobs (tagging, summarising archives) can use batch endpoints, often at about half price, which finish within 24 hours.'],
           ['Stream the urgent', 1, 3, 'stream', 'Streaming does not reduce tokens but cuts perceived latency: users read while the model writes.'],
           ['Seen it before?', 1, 4, 'embedding lookup', 'A semantic cache embeds the question and returns a stored answer for near-duplicates.'],
           ['Guard the cache', 4, 0, 'answer', 'Only cache answers that are safe to share and not user-specific; expire them.'],
@@ -146,7 +146,7 @@ export default {
           ['Data path', 4, 1, 'prompts', 'Check data retention, region and compliance terms.'],
           ['Open weights', 0, 2, 'download', 'Download weights you can run anywhere, fine-tune and inspect.'],
           ['You run it', 2, 3, 'serve', 'You own serving, scaling, patching and GPU costs.'],
-          ['Hybrid', 3, 0, 'both', 'Many teams use hosted frontier models for hard tasks and small open models for high-volume or private ones.'],
+          ['Hybrid', 0, 0, 'both', 'Many teams use hosted frontier models for hard tasks and small open models for high-volume or private ones.'],
         ],
         ['Hosted = capability and speed to start.', 'Open = control and privacy.', 'Hybrid is common.'],
         ['A key advantage of open-weight models is…', ['No infrastructure needed', 'Full control over where they run and how they are fine-tuned', 'Always the most capable', 'Free GPUs'], 1, 'You can host and customize them.'],
