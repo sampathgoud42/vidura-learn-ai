@@ -11,7 +11,7 @@ import sdlc from './track-sdlc.js';
 import net from './track-net.js';
 import story from './track-story.js';
 
-export const tracks = [ai, aieng, azure, aws, aiops, devops, dsa, sysdesign, pm, sdlc, net, story];
+export const tracks = [aieng, ai, azure, aws, aiops, devops, dsa, sysdesign, pm, sdlc, net, story];
 
 // Flat, ordered list of every lesson with back-references.
 export const lessons = [];

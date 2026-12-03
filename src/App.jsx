@@ -42,7 +42,7 @@ export default function App() {
         </a>
         <nav className="topnav" aria-label="Main">
           <a className={active('home')} href="#/">Library</a>
-          <a className={active('track')} href="#/track/ai">Tracks</a>
+          <a className={active('track')} href="#/track/aieng">Tracks</a>
           <a className={active('practice')} href="#/practice">Practice</a>
           <a className={active('about')} href="#/about">About</a>
         </nav>

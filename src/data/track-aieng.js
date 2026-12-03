@@ -1,12 +1,13 @@
 import { L, M } from './helpers.js';
+import promptClinic from './prompt-clinic.js';
 
-// Prices and model names change monthly, so these lessons teach the durable
-// trade-offs and avoid quoting specific prices or leaderboard positions.
+// Prices and model names change monthly, so most lessons teach durable trade-offs.
+// The prompt clinic shows costs at one clearly dated example rate (see PromptCompare.jsx).
 export default {
   id: 'aieng',
   title: 'AI Engineering Essentials',
   short: 'AI Engineering',
-  tagline: 'The hardware under AI, the economics of tokens, picking the right model, and prompting it well.',
+  tagline: 'The hardware under AI, the economics of tokens, picking the right model, and prompting it well, with good vs bad prompts side by side.',
   hue: 15,
   icon: '⚙',
   modules: [
@@ -243,5 +244,6 @@ export default {
         ['The best defence against prompt injection is…', ['A longer system prompt alone', 'Layered: treat inputs as data, limit permissions, gate risky actions', 'Higher temperature', 'Bigger model'], 1, 'No single prompt fully stops injection.'],
         'prompt injection defense'),
     ]),
+    promptClinic,
   ],
 };

@@ -3,9 +3,10 @@
 //   level: 'B' beginner | 'I' intermediate | 'A' advanced
 //   scenes: [title, fromActorIndex, toActorIndex, packetLabel, narration]
 //   quiz: [question, options[], correctIndex, explanation]
+//   extra: optional fields merged into the lesson, e.g. { compare } for the prompt clinic panel
 const LEVELS = { B: 'Beginner', I: 'Intermediate', A: 'Advanced' };
 
-export function L(id, title, level, minutes, summary, actors, scenes, takeaways, quiz, video) {
+export function L(id, title, level, minutes, summary, actors, scenes, takeaways, quiz, video, extra) {
   return {
     id,
     title,
@@ -17,6 +18,7 @@ export function L(id, title, level, minutes, summary, actors, scenes, takeaways,
     takeaways,
     quiz: quiz ? { q: quiz[0], options: quiz[1], answer: quiz[2], why: quiz[3] } : null,
     video: video || title,
+    ...(extra || {}),
   };
 }
 

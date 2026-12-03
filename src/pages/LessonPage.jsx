@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Stage from '../components/Stage.jsx';
+import PromptCompare from '../components/PromptCompare.jsx';
 import { lessonById, trackById, neighbours, videoSearchUrl } from '../data/index.js';
 import { progress, useProgress, getPlayPrefs, savePlayPref } from '../store.js';
 
@@ -221,6 +222,8 @@ export default function LessonPage({ id }) {
           )}
         </div>
       </section>
+
+      {lesson.compare && <PromptCompare compare={lesson.compare} />}
 
       <div className="lesson-foot">
         {prev ? <a href={`#/lesson/${prev.id}`}>← {prev.title}</a> : <span />}
