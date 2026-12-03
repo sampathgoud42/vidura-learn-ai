@@ -24,7 +24,7 @@ export default function App() {
     <div className="app">
       <header className="topbar">
         <a className="brand" href="#/">
-          <img className="brand-mark" src="./vidura-logo.svg" alt="" width="34" height="34" />
+          <img className="brand-mark" src="/vidura-logo.svg" alt="" width="34" height="34" />
           <span>
             <strong>Vidura</strong> <em>Learn AI</em>
           </span>
