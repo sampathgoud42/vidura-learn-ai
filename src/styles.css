@@ -291,3 +291,6 @@ button:disabled { cursor: default; }
 [data-theme='light'] .iso-shadow { opacity: 0.12; }
 [data-theme='light'] .person-legs { fill: #3b3a55; }
 .footer-credit { color: var(--saffron); font-weight: 600; }
+.callout { display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap; margin: 0 0 28px; padding: 18px 22px; border-radius: var(--radius); background: color-mix(in srgb, var(--saffron) 10%, var(--surface)); border: 1px solid color-mix(in srgb, var(--saffron) 45%, var(--line)); }
+.callout .eyebrow { margin-bottom: 4px; }
+.callout strong { font-family: var(--serif); font-size: 1.15rem; }
