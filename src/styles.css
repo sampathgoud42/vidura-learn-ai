@@ -479,3 +479,8 @@ button:disabled { cursor: default; }
 .cs-overview { display: block; padding: 5px 8px; font-size: .8rem; color: var(--muted); text-decoration: none; border-radius: 8px; }
 .cs-overview:hover { color: var(--text); background: var(--surface-2); }
 .cs-lessons { margin-left: 12px; }
+/* First-visit start button over the stage (sound needs one click). */
+.cc-stage { position: relative; }
+.start-overlay { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 12px; padding: 14px 22px 14px 14px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--saffron) 60%, transparent); background: color-mix(in srgb, var(--surface) 88%, transparent); color: var(--text); font: 600 1.02rem/1 inherit; cursor: pointer; box-shadow: 0 10px 30px rgba(0, 0, 0, .35); backdrop-filter: blur(4px); }
+.start-overlay:hover { border-color: var(--saffron); }
+.start-play { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--saffron); color: #1a1206; font-size: 1rem; padding-left: 3px; }

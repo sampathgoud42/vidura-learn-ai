@@ -7,6 +7,9 @@ import { progress, useProgress, getPlayPrefs, savePlayPref } from '../store.js';
 
 const canSpeak = typeof window !== 'undefined' && 'speechSynthesis' in window;
 // Browsers only allow speech after the person has interacted with the page.
+// Chrome can garbage-collect an utterance mid-sentence and then never fire its
+// end event, which stalled guided play. Holding a reference prevents that.
+let liveUtterance = null;
 const hasActivated = () => !navigator.userActivation || navigator.userActivation.hasBeenActive;
 
 export default function LessonPage({ id }) {
@@ -16,7 +19,10 @@ export default function LessonPage({ id }) {
   const [playing, setPlaying] = useState(() => getPlayPrefs().guided);
   const [narrate, setNarrate] = useState(() => canSpeak && getPlayPrefs().sound);
   const [soundReady, setSoundReady] = useState(hasActivated);
-  const speaking = narrate && soundReady;
+  const [speechFailed, setSpeechFailed] = useState(false);
+  const speaking = narrate && soundReady && !speechFailed;
+  // First visit with read aloud on: hold guided play until the first click unlocks sound.
+  const waitingToStart = narrate && canSpeak && !soundReady;
   const [showRecap, setShowRecap] = useState(false);
   const [sideOpen, setSideOpen] = useState(false);
   const timer = useRef();
@@ -47,6 +53,7 @@ export default function LessonPage({ id }) {
     });
   }, []);
   const toggleSound = useCallback(() => {
+    setSpeechFailed(false);
     setNarrate((v) => {
       savePlayPref('sound', !v);
       return !v;
@@ -75,33 +82,59 @@ export default function LessonPage({ id }) {
   }, [soundReady]);
 
   // Optional narration with the browser's built-in speech synthesis.
+  // Chrome can drop a speak() that follows cancel() too closely, and some
+  // systems never fire start/end at all, so there is a short delay before
+  // speaking, a watchdog for speech that never starts, and a backstop timer
+  // so guided play can never stall on a silent browser.
   useEffect(() => {
     if (!lesson || !speaking || showRecap) return;
     const s = lesson.scenes[i];
-    window.speechSynthesis.cancel();
+    const synth = window.speechSynthesis;
+    const words = `${s.title} ${s.text}`.split(/\s+/).length;
+    let started = false;
+    let finished = false;
+    const timers = [];
+    const advance = (delay) => {
+      if (finished) return;
+      finished = true;
+      if (playing) timers.push(setTimeout(() => go(i + 1), delay));
+    };
+    synth.cancel();
     const u = new SpeechSynthesisUtterance(`${s.title}. ${s.text}`);
     u.rate = 1.02;
-    if (playing) u.onend = () => (timer.current = setTimeout(() => go(i + 1), 600));
-    // If the browser still refuses speech, fall back to the reading timer
-    // until the next interaction instead of stalling silently.
+    u.lang = document.documentElement.lang || 'en-US';
+    liveUtterance = u;
+    u.onstart = () => (started = true);
+    u.onend = () => advance(600);
     u.onerror = (e) => {
+      if (e.error === 'interrupted' || e.error === 'canceled') return;
       if (e.error === 'not-allowed') setSoundReady(false);
-      else if (playing && e.error !== 'interrupted' && e.error !== 'canceled') timer.current = setTimeout(() => go(i + 1), 600);
+      else setSpeechFailed(true);
     };
-    window.speechSynthesis.speak(u);
+    timers.push(
+      setTimeout(() => {
+        synth.resume(); // un-sticks Chrome when it was left paused
+        synth.speak(u);
+      }, 120)
+    );
+    // Nothing heard after 4 s: treat speech as unavailable and use the reading timer.
+    timers.push(setTimeout(() => !started && setSpeechFailed(true), 4000));
+    // Backstop: never wait longer than a slow reading of the step.
+    timers.push(setTimeout(() => advance(0), 4000 + words * 520));
     return () => {
-      window.speechSynthesis.cancel();
-      clearTimeout(timer.current);
+      timers.forEach(clearTimeout);
+      synth.cancel();
     };
   }, [i, speaking, playing, showRecap, lesson, go]);
 
   // Guided auto-play without narration: advance on a reading-time timer.
+  // With read aloud on, wait for the first click so the lesson starts with sound.
   useEffect(() => {
-    if (!lesson || !playing || speaking || showRecap) return;
+    if (!lesson || !playing || speaking || showRecap || waitingToStart) return;
     const words = lesson.scenes[i].text.split(' ').length;
     timer.current = setTimeout(() => go(i + 1), Math.max(3500, words * 330));
     return () => clearTimeout(timer.current);
-  }, [i, playing, speaking, showRecap, lesson, go]);
+  }, [i, playing, speaking, showRecap, lesson, go, waitingToStart]);
 
   useEffect(() => {
     const onKey = (e) => {
@@ -173,6 +206,12 @@ export default function LessonPage({ id }) {
             </div>
           ) : (
             <Recap lesson={lesson} next={next} done={done} />
+          )}
+          {!showRecap && waitingToStart && (
+            <button className="start-overlay" onClick={() => setSoundReady(true)}>
+              <span className="start-play" aria-hidden>▶</span>
+              <span>Start lesson with sound</span>
+            </button>
           )}
         </section>
 
@@ -249,8 +288,11 @@ export default function LessonPage({ id }) {
                 {narrate ? '🔊 Read aloud on' : '🔇 Read aloud off'}
               </button>
             )}
+            {narrate && speechFailed && !showRecap && (
+              <span className="sound-hint muted" role="status">This browser did not play speech, so steps move on a reading timer.</span>
+            )}
             {narrate && !soundReady && !showRecap && (
-              <span className="sound-hint" role="status">Tap anywhere to start the sound</span>
+              <span className="sound-hint" role="status">Press Start, or tap anywhere, to begin with sound</span>
             )}
           </div>
         </section>
