@@ -161,6 +161,7 @@ export default {
       L('aws-elasticache', 'Amazon ElastiCache', 'B', 7, 'ElastiCache runs managed Valkey, Redis OSS or Memcached in memory, in front of slower stores. (Azure: Cache for Redis.)',
         ['App', 'ElastiCache', 'RDS database', 'Session store', 'Users'],
         [
+          ['Request', 4, 0, 'product page', 'A user opens a product page; the app needs product 42.'],
           ['Cache-aside', 0, 1, 'GET product:42', 'Check the cache first.'],
           ['Miss', 0, 2, 'SELECT', 'On a miss, read the database and store the result with a time to live.'],
           ['Hit', 1, 0, 'value', 'Later requests are served from memory in well under a millisecond.'],
@@ -174,9 +175,9 @@ export default {
 
     M('aws-net', 'AWS 04', 'Networking', 'Private networks, L4 and L7 load balancing, DNS and the global edge, firewalls and hybrid links.', [
       L('aws-vpc', 'Amazon VPC', 'B', 7, 'A VPC is your private network in AWS: address range, public and private subnets, route tables and security groups. (Azure: Virtual Network.)',
-        ['Internet', 'Internet gateway', 'Public subnet', 'Private subnet', 'NAT gateway'],
+        ['Internet', 'Internet gateway', 'Public subnet', 'Private subnet', 'NAT gateway', 'VPC'],
         [
-          ['Address space', 2, 3, '10.0.0.0/16', 'Choose a private range that will not clash with offices or other VPCs.'],
+          ['Address space', 5, 2, '10.0.0.0/16', 'Choose a private range for the VPC that will not clash with offices or other VPCs, then carve it into subnets.'],
           ['Public subnet', 1, 2, 'route 0.0.0.0/0', 'A subnet is public when its route table points to an internet gateway.'],
           ['Private subnet', 3, 3, 'no inbound', 'Databases and app servers sit in private subnets with no direct internet route.'],
           ['Outbound only', 3, 4, 'updates', 'A NAT gateway lets private instances fetch updates without being reachable.'],
@@ -354,7 +355,7 @@ export default {
         [
           ['Watch activity', 0, 1, 'logs', 'GuardDuty analyses CloudTrail, VPC flow logs, DNS logs and more.'],
           ['Find threats', 1, 2, 'finding', 'For example: an instance talking to a known crypto-mining server.'],
-          ['Check posture', 0, 2, 'controls', 'Security Hub scores accounts against standards such as the AWS Foundational Security Best Practices.'],
+          ['Check posture', 0, 2, 'controls', 'Security Hub CSPM (the posture part of Security Hub) scores accounts against standards such as the AWS Foundational Security Best Practices.'],
           ['Automate', 2, 3, 'match', 'EventBridge rules route high-severity findings to automation and alerts.'],
           ['Respond', 3, 4, 'ticket', 'The engineer isolates the instance and investigates.'],
         ],

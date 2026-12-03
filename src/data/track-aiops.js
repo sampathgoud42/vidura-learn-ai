@@ -128,7 +128,7 @@ export default {
       L('mlops-data', 'Data & Feature Versioning', 'I', 7, 'Version datasets and features so any model can be traced to exactly what it learned from.',
         ['Raw data', 'Snapshot', 'Feature store', 'Training', 'Serving'],
         [
-          ['Snapshot', 0, 1, 'v2024-11', 'Freeze dataset versions.'],
+          ['Snapshot', 0, 1, 'v2026-11', 'Freeze dataset versions.'],
           ['Define features', 1, 2, 'avg_basket_7d', 'Compute features once with shared definitions.'],
           ['Train from store', 2, 3, 'offline', 'Training reads historical feature values.'],
           ['Serve from store', 2, 4, 'online', 'Serving reads the same features, avoiding skew.'],

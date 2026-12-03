@@ -70,6 +70,7 @@ export default {
       L('dv-deploy-strategies', 'Deployment Strategies', 'I', 7, 'Rolling, recreate, blue-green and canary releases trade speed, cost and risk.',
         ['Pipeline', 'v1 fleet', 'v2 fleet', 'Load balancer', 'Users'],
         [
+          ['Live traffic', 4, 3, 'requests', 'Users reach the app through a load balancer, which decides which version serves them.'],
           ['Recreate', 0, 1, 'stop all', 'Stop v1, start v2: simple, but downtime.'],
           ['Rolling', 0, 2, 'one by one', 'Replace instances gradually.'],
           ['Blue-green', 3, 2, 'switch', 'Run v2 beside v1 and switch traffic at once.'],
@@ -131,7 +132,7 @@ export default {
       L('dv-docker', 'Docker & Container Images', 'B', 7, 'A container image packages an app with its dependencies in layers; a container is a running instance.',
         ['Dockerfile', 'Build', 'Layers', 'Registry', 'Container'],
         [
-          ['Recipe', 0, 1, 'FROM node:22', 'A Dockerfile lists build steps.'],
+          ['Recipe', 0, 1, 'FROM node:24', 'A Dockerfile lists build steps.'],
           ['Layers', 1, 2, 'cached', 'Each step is a cached layer; order steps from least to most changing.'],
           ['Multi-stage', 1, 2, 'small image', 'Build in one stage, copy outputs to a slim runtime image.'],
           ['Push', 2, 3, 'tag', 'Push tagged images to a registry.'],
