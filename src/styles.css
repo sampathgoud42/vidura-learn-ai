@@ -465,3 +465,17 @@ button:disabled { cursor: default; }
 .cr-step .sound-hint { grid-column: 1 / -1; text-align: center; font-size: .8rem; }
 .btn.soft.toggle.on { box-shadow: 0 0 0 2px color-mix(in srgb, var(--saffron) 18%, transparent); }
 @keyframes hint-pulse { 50% { opacity: .7; } }
+/* Whole-library outline: tracks > modules > lessons. */
+.cs-title { flex: 1; font: 700 1rem/1.2 var(--serif); color: var(--text); text-decoration: none; }
+.cs-tree { list-style: none; }
+.cs-row { display: flex; align-items: center; gap: 8px; width: 100%; padding: 7px 8px; border: 0; border-radius: 10px; background: transparent; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.cs-row:hover { background: var(--surface-2); }
+.cs-track-btn { font-weight: 600; font-size: .92rem; }
+.cs-track-item.is-current > .cs-track-btn { color: var(--accent); }
+.cs-icon { width: 16px; text-align: center; color: hsl(var(--h) 70% 65%); }
+.cs-mods { list-style: none; margin: 0 0 6px 14px; padding: 0 0 0 8px; border-left: 1px solid var(--line); }
+.cs-mod-btn { font-size: .86rem; color: var(--muted); }
+.cs-mod.is-current > .cs-mod-btn { color: var(--text); }
+.cs-overview { display: block; padding: 5px 8px; font-size: .8rem; color: var(--muted); text-decoration: none; border-radius: 8px; }
+.cs-overview:hover { color: var(--text); background: var(--surface-2); }
+.cs-lessons { margin-left: 12px; }

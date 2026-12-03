@@ -1,96 +1,135 @@
-import React, { useEffect, useState } from 'react';
-import { tracks, trackById } from '../data/index.js';
+import React, { useEffect, useRef, useState } from 'react';
+import { tracks, trackById, stats } from '../data/index.js';
 import { useProgress } from '../store.js';
 
-// Left-hand course tree: numbered, collapsible modules with lesson counts,
-// the current lesson highlighted, and overall progress at the bottom.
+// Left-hand outline of the whole library: every track, its numbered modules,
+// and their lessons. Everything starts collapsed except the track and module
+// that hold the lesson in progress.
 export default function CourseSidebar({ trackId, lessonId, moduleId, open, onClose }) {
   const track = trackById[trackId];
   const prog = useProgress();
-  const [expanded, setExpanded] = useState(() => new Set([moduleId || track.modules[0].id]));
+  const [openTracks, setOpenTracks] = useState(() => new Set([trackId]));
+  const [openMods, setOpenMods] = useState(() => new Set(moduleId ? [moduleId] : []));
 
-  // Open the module that holds the current lesson whenever it changes.
+  // When the learner moves to another lesson, open its track and module too.
   useEffect(() => {
-    if (moduleId) setExpanded((s) => (s.has(moduleId) ? s : new Set([...s, moduleId])));
+    setOpenTracks((s) => (s.has(trackId) ? s : new Set([...s, trackId])));
+  }, [trackId]);
+  useEffect(() => {
+    if (moduleId) setOpenMods((s) => (s.has(moduleId) ? s : new Set([...s, moduleId])));
   }, [moduleId]);
 
-  const toggle = (id) =>
-    setExpanded((s) => {
+  // Keep the current lesson visible inside the outline without moving the page.
+  const treeRef = useRef(null);
+  useEffect(() => {
+    const tree = treeRef.current;
+    const on = tree && tree.querySelector('.cs-lesson.on');
+    if (!on) return;
+    const t = tree.getBoundingClientRect();
+    const r = on.getBoundingClientRect();
+    if (r.top < t.top || r.bottom > t.bottom) tree.scrollTop += r.top - t.top - t.height / 3;
+  }, [lessonId]);
+
+  const flip = (setter, id) =>
+    setter((s) => {
       const n = new Set(s);
       n.has(id) ? n.delete(id) : n.add(id);
       return n;
     });
 
-  const all = track.modules.flatMap((m) => m.lessons);
-  const doneCount = all.filter((l) => prog.done[l.id]).length;
+  const doneIn = (list) => list.filter((l) => prog.done[l.id]).length;
+  const trackLessons = track.modules.flatMap((m) => m.lessons);
+  const trackDone = doneIn(trackLessons);
 
   return (
-    <aside className={`course-side ${open ? 'open' : ''}`} aria-label={`${track.title} course outline`}>
+    <aside className={`course-side ${open ? 'open' : ''}`} aria-label="Course outline">
       <div className="cs-head">
-        <label className="cs-track">
-          <span className="sr-only">Course</span>
-          <select value={trackId} onChange={(e) => (location.hash = `#/track/${e.target.value}`)}>
-            {tracks.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.title}
-              </option>
-            ))}
-          </select>
-        </label>
-        <span className="cs-count">{all.length} lessons</span>
+        <a className="cs-title" href="#/">
+          Library
+        </a>
+        <span className="cs-count">{stats.lessons} lessons</span>
         <button className="cs-close icon-btn" onClick={onClose} aria-label="Close course outline">
           ✕
         </button>
       </div>
 
-      <ol className="cs-tree">
-        {track.modules.map((m, n) => {
-          const isOpen = expanded.has(m.id);
-          const d = m.lessons.filter((l) => prog.done[l.id]).length;
+      <ul className="cs-tree" ref={treeRef}>
+        {tracks.map((t) => {
+          const tOpen = openTracks.has(t.id);
+          const all = t.modules.flatMap((m) => m.lessons);
           return (
-            <li key={m.id} className={`cs-mod ${isOpen ? 'is-open' : ''} ${m.id === moduleId ? 'is-current' : ''}`}>
-              <button className="cs-mod-btn" onClick={() => toggle(m.id)} aria-expanded={isOpen}>
+            <li key={t.id} className={`cs-track-item ${t.id === trackId ? 'is-current' : ''}`} style={{ '--h': t.hue }}>
+              <button className="cs-row cs-track-btn" onClick={() => flip(setOpenTracks, t.id)} aria-expanded={tOpen}>
                 <span className="cs-folder" aria-hidden>
-                  {isOpen ? '▾' : '▸'}
+                  {tOpen ? '▾' : '▸'}
                 </span>
-                <span className="cs-mod-t">
-                  {String(n + 1).padStart(2, '0')}. {m.title}
+                <span className="cs-icon" aria-hidden>
+                  {t.icon}
                 </span>
+                <span className="cs-mod-t">{t.title}</span>
                 <span className="cs-frac">
-                  {d}/{m.lessons.length}
+                  {doneIn(all)}/{all.length}
                 </span>
               </button>
-              {isOpen && (
-                <ul className="cs-lessons">
-                  {m.lessons.map((l) => (
-                    <li key={l.id}>
-                      <a
-                        href={`#/lesson/${l.id}`}
-                        className={`cs-lesson ${l.id === lessonId ? 'on' : ''} ${prog.done[l.id] ? 'done' : ''}`}
-                        aria-current={l.id === lessonId ? 'page' : undefined}
-                        onClick={onClose}
-                      >
-                        <span className="cs-ico" aria-hidden>
-                          {prog.done[l.id] ? '✓' : '▢'}
-                        </span>
-                        <span>{l.title}</span>
-                      </a>
-                    </li>
-                  ))}
-                </ul>
+
+              {tOpen && (
+                <ol className="cs-mods">
+                  <li>
+                    <a className="cs-overview" href={`#/track/${t.id}`} onClick={onClose}>
+                      Track overview
+                    </a>
+                  </li>
+                  {t.modules.map((m, n) => {
+                    const mOpen = openMods.has(m.id);
+                    return (
+                      <li key={m.id} className={`cs-mod ${m.id === moduleId ? 'is-current' : ''}`}>
+                        <button className="cs-row cs-mod-btn" onClick={() => flip(setOpenMods, m.id)} aria-expanded={mOpen}>
+                          <span className="cs-folder" aria-hidden>
+                            {mOpen ? '▾' : '▸'}
+                          </span>
+                          <span className="cs-mod-t">
+                            {String(n + 1).padStart(2, '0')}. {m.title}
+                          </span>
+                          <span className="cs-frac">
+                            {doneIn(m.lessons)}/{m.lessons.length}
+                          </span>
+                        </button>
+                        {mOpen && (
+                          <ul className="cs-lessons">
+                            {m.lessons.map((l) => (
+                              <li key={l.id}>
+                                <a
+                                  href={`#/lesson/${l.id}`}
+                                  className={`cs-lesson ${l.id === lessonId ? 'on' : ''} ${prog.done[l.id] ? 'done' : ''}`}
+                                  aria-current={l.id === lessonId ? 'page' : undefined}
+                                  onClick={onClose}
+                                >
+                                  <span className="cs-ico" aria-hidden>
+                                    {prog.done[l.id] ? '✓' : '▢'}
+                                  </span>
+                                  <span>{l.title}</span>
+                                </a>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ol>
               )}
             </li>
           );
         })}
-      </ol>
+      </ul>
 
-      <div className="cs-progress">
-        <span>Progress</span>
-        <span className="cs-meter" role="progressbar" aria-valuemin={0} aria-valuemax={all.length} aria-valuenow={doneCount}>
-          <span style={{ width: `${(doneCount / all.length) * 100}%` }} />
+      <div className="cs-progress" title={`${track.title} progress`}>
+        <span>{track.short}</span>
+        <span className="cs-meter" role="progressbar" aria-label={`${track.title} progress`} aria-valuemin={0} aria-valuemax={trackLessons.length} aria-valuenow={trackDone}>
+          <span style={{ width: `${(trackDone / trackLessons.length) * 100}%` }} />
         </span>
         <span className="cs-frac">
-          {doneCount} / {all.length}
+          {trackDone} / {trackLessons.length}
         </span>
       </div>
     </aside>
